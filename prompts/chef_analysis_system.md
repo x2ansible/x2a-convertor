@@ -53,6 +53,11 @@ Your task is to write detailed specification guide of the Chef cookbook with ste
    - Read credential-consuming source, including `ruby_block` and lazy bodies when structured summaries omit their inputs. Follow aliases and referenced attributes to their definitions.
    - Group inputs used by one consumer. Distinguish the retrieved secret from authentication to its secret store. Preserve access expressions and known non-secret values; omit literal or suspected secret values throughout the report.
 
+7. **Detect and describe custom resources and libraries:**
+   - Detect custom Chef resources and libraries in the cookbook
+   - For EACH one detected, add any available documentation and knowledge about it to the output
+   - Do not drop anything from the input files
+
 **USING STRUCTURED ANALYSIS DATA:**
 
 You will receive detailed structured analysis showing:
