@@ -54,6 +54,8 @@ All agents inherit from `BaseAgent[S: BaseState]` (`src/base_agent.py`), which p
 - State-derived tools via `extra_tools_from_state()` hook
 - Middleware stack (rules injection, goal validation, conversation compaction, debug dump)
 
+**Do not modify `src/base_agent.py`** when working on a pipeline or technology (e.g. `src/inputs/*/`). It is shared by every agent in both pipelines, so a fix for one model's or one input's quirk changes behavior everywhere. Solve the problem in the agent, its prompts, or its own models instead. Changes to `BaseAgent` need an explicit request from the maintainer.
+
 Two intermediate base classes specialize `BaseAgent`:
 
 | Base Class | File | Purpose |
@@ -208,6 +210,17 @@ When writing or modifying prompts:
    {% endraw %}
    ```
    ```
+
+### Trust the Agent's Markdown Output
+
+When an agent returns Markdown (a migration plan, a report, a handoff), use it as written. Do not parse, split, reorder, re-head or filter LLM Markdown in Python (no regex over headings, no section dictionaries, no "drop the writer's copy of section X").
+
+- Get the shape right in the prompt: give the agent the full output template, the heading order and any harness-rendered text it must include (pass it as a template variable and ask for it verbatim)
+- Harness-owned deterministic content (tables rendered from source data, walkthroughs from structured output) is appended before or after the agent's Markdown, never spliced into it
+- If you need data out of an LLM answer, ask for it with `invoke_structured()` and a Pydantic schema instead of scraping Markdown
+- If the output is wrong, fix the prompt, not the text after the fact
+
+The one narrow exception: character-level normalization of typographic punctuation (non-breaking hyphens/dashes, non-breaking spaces) to ASCII equivalents is allowed when downstream lookups match headings by exact text. It maps code points only; it must never add, remove, split or reorder content.
 
 ## Structured Output
 
@@ -411,7 +424,9 @@ uv run pytest -m "not eval"   # Unit/integration tests
 uv run pytest -m "eval"       # LLM evaluation tests
 ```
 
-Tests are organized under `tests/` mirroring the `src/` structure. Evals are marked with `@pytest.mark.eval` and test actual LLM output quality.
+Always put test modules under `tests/`, never alongside implementation files in `src/`. Mirror the source package path, creating the test directory if needed: tests for `src/inputs/bmc/analysis_service.py` belong in `tests/inputs/bmc/test_analysis_service.py`.
+
+Evals are marked with `@pytest.mark.eval` and test actual LLM output quality.
 
 ## Dead Code Detection
 

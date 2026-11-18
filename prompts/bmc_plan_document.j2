@@ -1,0 +1,23 @@
+# Migration Plan: {{ name }}
+
+{{ narrative }}
+
+## Job Tree
+
+{{ job_tree }}
+{%- if template_content %}
+
+## Template Content
+
+{{ template_content }}
+{%- endif %}
+{%- if script_sections %}
+
+## Script Walkthroughs
+{%- for section in script_sections %}
+
+{{ section }}
+{%- endfor %}
+{%- endif %}
+
+{{ parameters }}
