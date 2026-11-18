@@ -2,7 +2,23 @@
 
 from unittest.mock import patch
 
-from src.model import DEFAULT_CONTEXT_WINDOW, get_context_window
+import pytest
+
+from src.model import DEFAULT_CONTEXT_WINDOW, get_context_window, get_model
+
+
+class TestModelStreaming:
+    @pytest.mark.parametrize(
+        "value,expected", [(None, False), ("true", True), ("false", False)]
+    )
+    def test_configures_router_streaming(self, monkeypatch, value, expected):
+        monkeypatch.setenv("LLM_MODEL", "openai/example")
+        monkeypatch.delenv("LLM_STREAMING", raising=False)
+        if value is not None:
+            monkeypatch.setenv("LLM_STREAMING", value)
+        with patch("src.model._build_router") as build_router:
+            build_router.return_value.model_list = [{"model_name": "openai/example"}]
+            assert get_model().streaming is expected
 
 
 class TestGetContextWindow:

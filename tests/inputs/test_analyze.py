@@ -194,6 +194,11 @@ class TestPrependFrontmatter:
 
         assert result == "---\nsource-path: ./path\n---\n\ncontent"
 
+    def test_does_not_duplicate_a_renderer_supplied_header(self) -> None:
+        path = "./export: #1"
+        plan = self.workflow._prepend_frontmatter(path, "# Migration Plan: Inventory")
+        assert self.workflow._prepend_frontmatter(path, plan) == plan
+
     def test_preserves_original_content(self) -> None:
         """Test that original markdown content is not modified."""
         original = "# Title\n\n## Section\n\nBody text with *formatting*."

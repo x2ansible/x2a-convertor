@@ -1,0 +1,97 @@
+Focus: {{ requirements }}
+
+XML blueprint:
+{{ blueprint }}
+
+Redacted graph and artifact inventory:
+{{ document }}
+
+Import mapping evidence (queried rows, or the first page if no lookup was retained):
+{{ mapping }}
+
+Static analysis of referenced scripts, with numbered source:
+{{ scripts }}
+
+File Structure (copy verbatim into the File Structure section):
+{{ file_structure }}
+
+Summarize the findings above as a Markdown migration plan. This plan follows the same migration-plan template as the Chef, Puppet, PowerShell and Ansible inputs, so downstream agents can read it the same way. Fill in this template, replacing each `<...>` with content and keeping the bold labels:
+
+**TLDR**: <one paragraph>
+
+## Service Type and Instances
+
+**Service Type**: <operational role>
+
+**Configured Instances**:
+- **<instance or deliverable name>**: <purpose>
+  - Location/Path: <path, or how it is selected>
+  - Port/Socket: <port or socket, or "Not applicable">
+  - Key Config: <settings that define it>
+
+## File Structure
+
+<the File Structure list above, verbatim>
+
+## Module Explanation
+
+<content>
+
+## Dependencies
+
+**External dependencies**: <other jobs, depot objects, files and external systems>
+**System package dependencies**: <programs the targets or the runner must provide>
+**Service dependencies**: <services or APIs the job talks to>
+
+## Credentials
+
+**Detection Summary**: <N credential references across M files, or "No credentials detected">
+
+**Source**:
+  - **Provider**: <provider, or "None detected">
+  - **URL**: <endpoint, or "Not evidenced">
+  - **Path**: <secret path or record, or "Not evidenced">
+
+### <Credential or authorization purpose>
+
+- **Variable(s)**: <names as used in the source>
+- **Source file(s)**: <paths and records>
+- **Current storage**: <how the export stores it>
+- **Usage context**: <the operation that needs it>
+
+## Checks for the Migration
+
+**Files to verify**: <files the job writes on its targets>
+**Service endpoints to check**: <ports, sockets or services the job configures>
+**Templates rendered**: <templates rendered or evaluated, with counts>
+**Behavior parity**:
+- <acceptance check>
+
+## Pre-flight checks:
+
+```bash
+# <Check name>: <effect it verifies> (<citation>)
+<read-only command>
+# Expected: <observation that counts as a pass>
+```
+
+Keep these level-2 headings, in this order, spelled exactly as shown in plain ASCII (a plain `-` hyphen in `Pre-flight checks:`, never a non-breaking hyphen or dash), because downstream agents look them up by exact text. Do not add a title (`#`) or any other level-2 heading; use `###` or bullets inside a section when it helps. Your Markdown is used exactly as written, so the order and headings are yours to get right. The harness appends the Job Tree, the Template Content, one walkthrough per bundled script (under Script Walkthroughs) and the canonical Parameters and Options section after your Pre-flight checks, so do not write those; refer to them by name when useful. Do not use markdown tables.
+
+What each part must cover:
+- TLDR: name the configured job or other entry, what it reads, decides and delivers, in plain language.
+- Service Type and Instances: start with `**Service Type**:` and the operational role, then list under `**Configured Instances**:` each configured instance or deliverable by exact name with its Location/Path, Port/Socket and Key Config sub-bullets (write "Not applicable" or "Not evidenced" rather than dropping a sub-bullet). Location/Path is where the instance lives on its targets or how the targets are selected, never a BladeLogic import group or depot location. These are the services, properties, artifacts or reports that the job manages, not an inventory of XML classes or agent actions. Enumerate concrete instances only when the export supplies them. Batch members are ordered steps of one job, not instances; describe them in Module Explanation. For runtime-supplied targets, say how they are selected instead of inventing names or counts.
+- Module Explanation: the entry-file walkthrough only. Organize by configured job or package, with sub-bullets for inputs, bindings and trigger when evidenced. A member noted `joined by jobId` is exported only at a later version than its batch records: describe it as that step's member and state once, in Module Explanation, which steps rest on such a join (the exported version may differ from the one the batch ran). Do not call it missing or ask the owner for its scripts. Follow the job tree in the inventory: walk nested batches depth-first in exported sequence and, for every member job, name it, its step and membership record, and the script depot or template it is bound to. Attribute job options exactly as the job tree lists them: each option belongs only to the job on whose line it appears, never to its batch or siblings, and count them from that line. An `SJobOptionValue` stores that job's own value for a BladeLogic job option; there is no depot or `SBlValue` record behind it to recover. The export does not say what an option ID controls: say so once rather than inventing a definition or a dependency. For a job bound to a template, explain from the template content what it gathers (extended object commands, asset paths) and, in plain language, the compliance rules it evaluates and what a pass or failure means. Such a job runs no depot script: never call its executable content missing or ask for scripts. Do not redraw the job tree or the template content, and do not copy `<recorded; ...>` markers; the harness renders those. Cite the manifest object IDs for each join and the mapping file and row for import placement. Distinguish a parameter definition and its flags from effective arguments in a live run. Describe declared actions for package-only exports. Explain material gaps once; do not enumerate absent object classes. Stop at the handoff to each bundled script: the harness renders its walkthrough under Script Walkthroughs. Do not write a second script synopsis, restate canonical parameter tables, or describe tool calls or pending analysis.
+- Dependencies: fill the three labeled lines; write "None evidenced" for an empty one. Name evidenced files (or the caller-supplied path expression), programs and external systems, and what each supplies. A command in a template's extended object is a program the target must provide. Distinguish per-target work from prerequisites of the runner. Do not assume package names or installation paths.
+- Credentials: fill the Detection Summary and Source block, then one `###` subsection per evidenced credential reference or operation that needs authorization, with the four labeled bullets. Distinguish required access from an exported credential. When a provider, identity or secret source isn't identified, say so in the Source block. If nothing is evidenced, keep the Detection Summary and Source block, then write one sentence saying no credentials or secrets were detected. Never output secret values.
+- Checks for the Migration: fill the three labeled lines from evidenced effects on the targets (write "None evidenced" for an empty one; a BladeLogic template or compliance rule evaluated by a job counts under Templates rendered). Under `**Behavior parity**:` list concrete acceptance checks for the evidenced outputs, side effects and branches, one bullet each naming the branch, what to compare and the expected observation. Distinguish existing checks in the job from proposed parity tests. Unknowns that block a check belong here, not in Pre-flight checks.
+- Pre-flight checks: read-only checks that the state the automation leaves on a managed target holds, so the same check passes on a host the source job managed and on one the migrated Ansible manages. They test the target, not BladeLogic, the export or the runner. Build them in two steps.
+  1. List the target assertions in the evidence. Each of these is one, and each gets its own check:
+     - a script step that installs, writes, edits, deletes, starts, restarts or configures something on the target host (cite the script path and line from the static analysis above): check the state it leaves, e.g. the package is installed (and its service active or enabled if the job starts or enables it); the file, key or certificate exists with the owner, group, mode and content line the job sets; the edited setting is present in that file (`grep`); the service is active or the port is listening;
+     - a declared package action: check the resulting file, directory, package or service state;
+     - every active template compliance rule: the rule asserts a property of the managed host, so check that property directly even though the job only reads it. Read it the way the template does (run the extended object's command, read the asset path) and expect the rule's pass condition, for example a rule `<entry> does not contain "<value>"` becomes `<extended object command> | grep -F '<value>'` with `# Expected: no output`. A compliance check is never a dependency check, and a job bound to a template with an active compliance rule always has at least one pre-flight check.
+     Not target assertions, so never checked here (they belong under Behavior parity in Checks for the Migration): BladeLogic's own records (a server property set or read through `blcli`/`blcli_execute`, a job, depot object, group, catalog or compliance result), messages and exit-code lines the job prints, and its logs.
+  2. Write all checks in one read-only `bash` block, as the other inputs' plans do. Start each check with a comment line `# <short name>: <state it verifies> (<script path:line, record or rule>)`, follow with its commands, and end it with a comment line `# Expected: <the observation that counts as a pass>`; separate checks with a blank line. Name every instance, path, package and service individually: never write "for each" or use wildcards in paths.
+  - Checks are read-only (`test`, `[[ ... ]]`, `stat`, `grep`, `systemctl is-active`, `rpm -q`, `ss -ltn`, a read-only query command and similar). Never change the system, run the source job or its payloads, or install anything.
+  - Use names, paths and values exactly as the script, template or Parameters and Options record them. When the target value is supplied by the caller or at runtime, assign it to a variable from the input that sets it (for example `path="${1:?<input name>}"`) and say which input in a comment; never invent a host name, path or value, and never write placeholders such as `example...` or `/path/to/...`.
+  - Never call `blcli`, `blcli_execute`, `nexec` or any other BladeLogic command, and never check files of the export bundle or the scripts themselves, mapping rows or import groups, BladeLogic agents, APIs, job objects, enabled flags or schedules, or the mere presence of a tool or input the job needs in order to run (that is a Dependency: `command -v <program>` and similar existence checks are forbidden). Do not ask the owner for evidence in this section; unknowns belong in Checks for the Migration.
+  - Only when step 1 finds no target assertion at all, write no `bash` block: write a single plain sentence starting `No observable end state on a managed target is evidenced:` followed by the reason, and nothing else. Zero checks are better than a check that does not test a target assertion.

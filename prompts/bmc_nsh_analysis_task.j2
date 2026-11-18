@@ -1,0 +1,14 @@
+Your analysis becomes the script's own walkthrough in a migration plan. A junior developer should be able to implement the same behavior from these operations, not merely recognize the command names.
+
+- input_variables: List each caller input once: positional arguments, options the script actually parses, and environment variables used as configuration. Cite the binding or read. Give a default or requirement only if the code establishes it. Follow executable parsing rather than usage text. Preserve ambiguous expressions literally. Exclude function-local arguments, command results and options passed to child commands. Return [] if there are no caller inputs.
+- purpose: Summarize the observable outcome in plain language. Base it on the commands inside reachable functions, not their names. Distinguish printing, configuring, or requesting an action from performing it. Do not claim success unless the code verifies the outcome.
+- Distinguish a printed status or exit-code message from an actual exit, return, or error propagation. Do not infer required flags, defaults or process status from a comment or log message.
+- steps: Give one entry per significant operation in execution order, with its physical source line. In effect, explain in plain language what happens to which data and where: name the actual property, variable, path expression or job, how the value is obtained/transformed, its destination, and the observable result. For filters and parsers, specify the selection rule, delimiter/field and treatment of missing or multiple matches as written. For calls, preserve the target and the arguments that change behavior. Avoid both a one-paragraph synopsis and a dump of shell syntax.
+- within: Show the execution tree. Put each step under its enclosing loops, branches or called function, outermost first. Label a loop with its unit of work and where its items come from. Label each alternative by the tested condition or result in plain language. Reuse the same labels across adjacent steps in the same scope. Put [] on straight-line steps. Enumerate concrete iterations only for statically known items; a runtime input file is not a list of known instances.
+- Cover success, failure, skip and cleanup paths actually present. Say whether execution stops or rejoins, what is printed versus changed, and whether the return status is checked. Keep condition for a step-specific guard not already in within. Do not add validation, retries or idempotency tests the script lacks.
+- Supply kind and activity_label separately. Include precise reads and writes (including non-file state) and any called script target; omit secrets and use [] where there are no reads or writes.
+
+{% if focus %}Earlier discovery blueprint (questions to verify, not authoritative script evidence):
+{{ focus }}
+{% endif %}
+{{ document }}

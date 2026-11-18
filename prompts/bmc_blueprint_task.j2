@@ -1,0 +1,16 @@
+Prepare a discovery handoff for {{ entry }}. Acceptance criterion: {{ goal }}
+
+The document is an index: it includes class counts, resolved joins and bundled artifacts, not every record. Omission of a field or record here is not evidence that the export lacks it.
+{{ document }}
+
+Already queued for static NSH analysis:
+{% for path in script_paths %}- {{ path }}
+{% else %}- No bundled NSH path resolved from the entry.
+{% endfor %}
+
+Start at the entry and follow the joins that matter to this job or package. Use inspect_export(object_id=...) or object_ids for individual records; if you lack the IDs, list an exact object_class first. Avoid the no-argument inventory dump. If the mapping has rows, call inspect_mapping for the relevant ID or name; list or search rows for grammars or unresolved placements. Don't just promise a lookup.
+
+Return a Markdown handoff, not the final migration plan:
+1. **Entry and behavior:** name, kind, configured purpose and any evidenced trigger. For a batch, give its non-deleted children in exported sequence; distinguish resolved children from references.
+2. **Bindings and placement:** trace versioned inputs and participating files with manifest object IDs. Cite import placements separately by mapping row. Explain which job/depot owns each queued path. For a job bound to a template, use the template content in the index (extended object commands, parts, compliance rules); it needs no script. If another inventoried script warrants inspection, call request_nsh_analysis with its exact path, object ID and question; label it a candidate, not an invocation. Don't requeue resolved paths or read script bodies.
+3. **Expected outcomes and unknowns:** list the end states the entry evidently leaves on its targets (template compliance rules, declared package actions, configured outputs), with locators, so the plan writer can derive pre-flight checks that verify those outcomes. Leave script effects to the NSH analysis; do not guess them from names. Then list material unknowns and the evidence that would resolve them. Do not propose checks on the export, the mapping, the runner or BladeLogic itself. Do not reproduce the inventory or list unrelated records.
