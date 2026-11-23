@@ -100,6 +100,7 @@ Please provide a complete response that:
 - Includes ALL required fields from the {schema_name} schema
 - Uses correct data types for each field
 - Follows the exact field names specified in the schema
+- Corrects the reported errors while preserving other valid fields and their meaning
 
 Retry your response now, ensuring it matches the schema structure exactly."""
 
@@ -374,14 +375,19 @@ Retry your response now, ensuring it matches the schema structure exactly."""
                 if raw_message and raw_message.content
                 else "No content available"
             )
+            if isinstance(raw_message, AIMessage) and (
+                raw_message.tool_calls or raw_message.invalid_tool_calls
+            ):
+                ai_content = raw_message.model_dump_json(
+                    include={"content", "tool_calls", "invalid_tool_calls"}
+                )
             parsing_error = result.get(
                 "parsing_error",
                 f"Model returned None instead of calling {schema_name} tool",
             )
             self._log.error(
                 f"Structured output validation failed for schema '{schema_name}' (attempt {attempt + 1}/{max_retries})",
-                validation_error=parsing_error,
-                ai_message_content=ai_content,
+                error_type=type(parsing_error).__name__,
             )
 
             if attempt == max_retries - 1:

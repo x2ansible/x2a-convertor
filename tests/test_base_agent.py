@@ -447,6 +447,9 @@ class TestBaseAgentInvokeStructuredRetries:
 
     def test_retry_messages_include_error_feedback(self, agent, mock_structured_model):
         """Test that retry attempts include error feedback message."""
+        from langchain_core.exceptions import OutputParserException
+
+        error = OutputParserException("Missing required field: name")
         ai_msg_1 = AIMessage(content="invalid")
         ai_msg_1.usage_metadata = cast(
             UsageMetadata, {"input_tokens": 100, "output_tokens": 50}
@@ -459,7 +462,7 @@ class TestBaseAgentInvokeStructuredRetries:
             {
                 "raw": ai_msg_1,
                 "parsed": None,
-                "parsing_error": "Missing required field: name",
+                "parsing_error": error,
             },
             {"raw": ai_msg_2, "parsed": parsed_obj},
         ]
@@ -473,7 +476,7 @@ class TestBaseAgentInvokeStructuredRetries:
         second_call_messages = mock_structured_model.invoke.call_args_list[1][0][0]
         assert len(second_call_messages) == 3  # system + user + error feedback
         assert second_call_messages[2]["role"] == "user"
-        assert "Missing required field: name" in second_call_messages[2]["content"]
+        assert str(error) in second_call_messages[2]["content"]
         assert "dict" in second_call_messages[2]["content"]  # schema name
 
     def test_max_retries_minimum_of_one(self, agent, mock_structured_model):
@@ -620,6 +623,54 @@ class TestBaseAgentInvokeStructuredRetries:
         second_call = mock_structured_model.invoke.call_args_list[1][0][0]
         error_message = second_call[2]["content"]
         assert "I returned a string instead of calling the tool" in error_message
+
+    def test_retry_includes_tool_arguments_when_text_content_is_empty(
+        self, agent, mock_structured_model
+    ):
+        raw = AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "id": "invalid-output",
+                    "name": "CredentialExtractionOutput",
+                    "args": {"credentials": [{"fields": [{"id": "source_key"}]}]},
+                }
+            ],
+        )
+        mock_structured_model.invoke.side_effect = [
+            {"raw": raw, "parsed": None, "parsing_error": "Invalid field mapping"},
+            {"raw": AIMessage(content=""), "parsed": {"credentials": []}},
+        ]
+        result = agent.invoke_structured(
+            dict, [{"role": "user", "content": "Extract credentials"}], metrics=None
+        )
+        feedback = mock_structured_model.invoke.call_args_list[1].args[0][-1]["content"]
+        assert result == {"credentials": []}
+        assert "source_key" in feedback
+        assert "Invalid field mapping" in feedback
+        assert "No content available" not in feedback
+
+    def test_validation_logs_omit_rejected_values(self, agent, mock_structured_model):
+        from unittest.mock import Mock
+
+        from pydantic import BaseModel, ValidationError
+
+        class Response(BaseModel):
+            token: int
+
+        with pytest.raises(ValidationError) as error:
+            Response.model_validate({"token": "secret-sentinel"})
+        mock_structured_model.invoke.return_value = {
+            "raw": AIMessage(content="secret-sentinel"),
+            "parsed": None,
+            "parsing_error": error.value,
+        }
+        agent._log = Mock()
+        assert (
+            agent.invoke_structured(Response, [], metrics=None, max_retries=1) is None
+        )
+        assert "secret-sentinel" not in str(agent._log.mock_calls)
+        assert "ValidationError" in str(agent._log.mock_calls)
 
 
 class TestBaseAgentTagOriginalMessages:

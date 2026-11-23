@@ -16,13 +16,16 @@ from langchain_core.exceptions import LangChainException
 from pydantic import ValidationError
 
 from prompts.get_prompt import get_prompt
+from src.config import get_settings
 from src.exporters.export_agent import ExportAgent
 from src.exporters.state import ExportState
 from src.types import ChecklistStatus
 from src.types.credential import (
     CredentialConfig,
     CredentialExtractionOutput,
+    ExtractedCredential,
 )
+from src.types.credential_catalog import CredentialCatalog
 from src.types.telemetry import AgentMetrics
 
 
@@ -46,13 +49,12 @@ class CredentialAgent(ExportAgent[ExportState]):
         credentials = self._extract_credentials(extraction_prompt, metrics)
 
         if not credentials:
-            self._log.info("No credentials detected in migration plan")
+            self._log.info("No credentials available for configuration")
             return state.update(credential_config=CredentialConfig.empty())
 
         self._log.info(f"Extracted {len(credentials)} credentials")
-
         credential_config = CredentialConfig.from_extracted(
-            credentials, str(state.module)
+            credentials, str(state.module), get_settings().aap.org_name or "Default"
         )
 
         state = self._write_credential_files(state, credential_config)
@@ -69,25 +71,36 @@ class CredentialAgent(ExportAgent[ExportState]):
     def _build_extraction_prompt(self, state: ExportState) -> str:
         """Build the prompt for credential extraction from migration plan."""
         return get_prompt(self.EXTRACTION_PROMPT_NAME).format(
+            catalog=CredentialCatalog.load().format_for_prompt(),
             high_level_migration_plan=state.high_level_migration_plan.to_document(),
             migration_plan=state.module_migration_plan.to_document(),
         )
 
-    def _extract_credentials(self, prompt: str, metrics: AgentMetrics | None) -> list:
+    def _extract_credentials(
+        self, prompt: str, metrics: AgentMetrics | None
+    ) -> list[ExtractedCredential]:
         """Extract credentials using LLM structured output."""
         try:
             messages = [{"role": "user", "content": prompt}]
             result = self.invoke_structured(
                 CredentialExtractionOutput, messages, metrics
             )
-            if isinstance(result, CredentialExtractionOutput):
-                return result.credentials
+            if not isinstance(result, CredentialExtractionOutput):
+                self._log.warning(
+                    "Credential extraction did not produce a valid response"
+                )
+                return []
+            return result.credentials
+        except (LangChainException, ValidationError) as error:
+            self._log.warning(
+                "Credential extraction parsing failed", error_type=type(error).__name__
+            )
             return []
-        except (LangChainException, ValidationError) as e:
-            self._log.warning(f"Credential extraction parsing failed: {e}")
-            return []
-        except Exception as e:
-            self._log.warning(f"Credential extraction failed unexpectedly: {e}")
+        except Exception as error:
+            self._log.warning(
+                "Credential extraction failed unexpectedly",
+                error_type=type(error).__name__,
+            )
             return []
 
     # -------------------------------------------------------------------------
@@ -114,6 +127,15 @@ class CredentialAgent(ExportAgent[ExportState]):
             config.credentials_yaml,
             Path(ansible_path) / "aap-configuration" / "controller_credentials.yml",
             "AAP credentials configuration",
+        )
+
+        self._write_credential_file(
+            state,
+            config.input_sources_yaml,
+            Path(ansible_path)
+            / "aap-configuration"
+            / "controller_credential_input_sources.yml",
+            "AAP external credential input sources",
         )
 
         self._write_credential_file(

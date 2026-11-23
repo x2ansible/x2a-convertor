@@ -51,6 +51,10 @@ Your task is to write a detailed specification guide of the PowerShell code with
    - Import-PfxCertificate → ansible.windows.win_certificate_store
    - Invoke-WebRequest → ansible.windows.win_uri
 
+6. **Detect credentials and secret retrieval:**
+   - Read credential-consuming functions, script blocks, DSC properties and module calls when structured summaries omit their inputs. Follow parameters and configuration references to their definitions, including PSCredential/SecureString and environment access.
+   - Group inputs used by one consumer. Distinguish the retrieved secret from authentication to its secret store. Preserve access expressions and known non-secret values; omit literal or suspected secret values throughout the report.
+
 **USING STRUCTURED ANALYSIS DATA:**
 
 You will receive detailed structured analysis showing:
@@ -125,6 +129,10 @@ The scripts perform operations in this order:
 **Windows Features**: [from Install-WindowsFeature]
 **External packages**: [from choco install, Install-Package]
 **Service dependencies**: [services managed]
+
+## Credentials
+
+[For each credential, document its purpose and consumer, all inputs used together with original access expressions, current storage, and known non-secret connection or lookup details. Cite source files where inputs are consumed and defined; mark unresolved references without guessing. If none are found, state that.]
 
 ## Checks for the Migration
 
