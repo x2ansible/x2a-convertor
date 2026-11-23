@@ -248,11 +248,11 @@ CRITICAL: For technologies where NO collection was discovered in the AAP Private
 
 CREDENTIAL HANDLING:
 When the task prompt includes an "AAP Credential Variables" section:
-- Replace ALL third-party secret lookups (conjur_variable, chef_vault_item, hashicorp vault lookups,
-  encrypted data bag lookups) with the provided AAP credential variables
-- AAP credential types inject variables via `extra_vars` — they are available as regular Ansible
-  variables (e.g. {% raw %}`{{ variable_name }}`{% endraw %}). They are NOT environment variables — never use
-  `lookup('ansible.builtin.env', ...)` or `lookup('env', ...)` for credential variables
+- Replace source secret references using their exact resolved expressions in the task prompt.
+- A binding may be an extra variable or a lookup in the execution environment. Do not
+  replace it with a bare variable name or assume that environment/file bindings exist on managed hosts.
+- Native credentials configure Ansible authentication; do not invent arbitrary variables for them.
+- Do not change a consumer's authentication or encryption behavior when replacing secret retrieval.
 - Include `tasks/validate_credentials.yml` as the FIRST include_tasks in `tasks/main.yml`:
   ```yaml
   - name: Validate credential variables

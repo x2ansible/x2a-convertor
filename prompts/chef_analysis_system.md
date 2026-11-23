@@ -50,6 +50,8 @@ Your task is to write detailed specification guide of the Chef cookbook with ste
    - Identify database connection strings with embedded credentials
    - Note `secrets` or `credentials` related attribute namespaces
    - For EACH detected credential, record: variable name, source file, and how it is used (encrypted data bag, vault, hardcoded, environment variable)
+   - Read credential-consuming source, including `ruby_block` and lazy bodies when structured summaries omit their inputs. Follow aliases and referenced attributes to their definitions.
+   - Group inputs used by one consumer. Distinguish the retrieved secret from authentication to its secret store. Preserve access expressions and known non-secret values; omit literal or suspected secret values throughout the report.
 
 **USING STRUCTURED ANALYSIS DATA:**
 
@@ -339,7 +341,8 @@ This section guides the Solutions Architect on configuring credentials in AAP.]
 ### [Credential Purpose - e.g., "Database Password"]
 
 - **Variable(s)**: [variable names as used in source, e.g., `node['postgresql']['password']`]
-- **Source file(s)**: [paths where credential is referenced]
+- **Inputs**: [all inputs used together, with original access expressions; include known non-secret connection and lookup details]
+- **Source file(s)**: [paths where inputs are consumed and defined; mark unresolved references without guessing]
 - **Current storage**: [encrypted_data_bag / data_bag / chef_vault / environment_variable / hardcoded / attribute]
 - **Usage context**: [what this credential is used for: DB connection, API auth, SSH key, TLS cert, etc.]
 

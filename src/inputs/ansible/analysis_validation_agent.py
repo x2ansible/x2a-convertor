@@ -32,7 +32,10 @@ class AnalysisValidationAgent(InputAgent[AnsibleAnalysisState]):
             self._log.warning("No structured analysis available, skipping validation")
             return state
 
-        messages = self._build_messages(state)
+        configuration_analysis = state.structured_analysis.model_dump_json(
+            include={"defaults_files", "vars_files"}
+        )
+        messages = self._build_messages(state, configuration_analysis)
         validation_response = self.invoke_llm(messages, metrics)
 
         if validation_response.startswith("VALIDATED:"):
@@ -45,12 +48,15 @@ class AnalysisValidationAgent(InputAgent[AnsibleAnalysisState]):
         )
         return state.update(specification=updated_spec)
 
-    def _build_messages(self, state: AnsibleAnalysisState) -> list[dict[str, str]]:
+    def _build_messages(
+        self, state: AnsibleAnalysisState, configuration_analysis: str
+    ) -> list[dict[str, str]]:
         """Build LLM messages for validation."""
         system_message = get_prompt(self.SYSTEM_PROMPT_NAME).format()
         user_prompt = get_prompt(self.USER_PROMPT_NAME).format(
             specification=state.specification,
             analysis_summary=state.execution_summary,
+            configuration_analysis=configuration_analysis,
         )
         return [
             {"role": "system", "content": system_message},

@@ -15,6 +15,8 @@ Your task is to write a detailed specification of the Puppet module — what it 
 4. **Analyze Hiera variable flow** — use `parse_hiera_config` to discover hierarchy, read data files, note cross-level overrides and merge behavior
 5. **Examine templates** — list ALL variables referenced, note render counts, identify complex Ruby logic
 6. **Detect credentials** — check for eyaml-encrypted values, Sensitive types, passwords/tokens/keys
+   - Read credential-consuming manifests, functions and templates when structured summaries omit their inputs. Follow class parameters and Hiera lookups to their definitions.
+   - Group inputs used by one consumer. Distinguish the retrieved secret from authentication to its secret store. Preserve access expressions and known non-secret values; omit literal or suspected secret values throughout the report.
 
 **PUPPET-SPECIFIC KNOWLEDGE:**
 
@@ -176,6 +178,10 @@ For each Hiera data file, list variables with exact values and types. Group by h
 
 Variables defined at multiple levels:
 - **[variable]**: defined at [levels], merge strategy: [first/hash/deep]
+
+## Credentials
+
+[For each credential, document its purpose and consumer, all inputs used together with original access expressions, current storage, and known non-secret connection or lookup details. Cite source files where inputs are consumed and defined; mark unresolved references without guessing. If none are found, state that.]
 
 ## Custom Types and Providers
 

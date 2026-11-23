@@ -23,6 +23,9 @@ Your job is to clean, consolidate, and format this into a perfect migration plan
 5. **Follow template format**: Ensure output matches the migration plan template exactly
 6. **Preserve accuracy**: Keep all validated factual information (class names, ports, etc.)
 7. **No markdown tables**: Convert any markdown tables to bullet lists or YAML code blocks
+8. **Preserve credential context**: Keep grouped inputs, original access expressions, source definition and consumption locations, and known non-secret connection and lookup details. Keep secret-store authentication distinct from the retrieved secret. Do not discard these facts to shorten the report.
+9. **Remove secret values**: Throughout the report, omit literal or suspected passwords, tokens, private keys and other secret values, including from variable listings, examples and checks. When uncertain, discard the value while retaining its input name and source reference.
+10. **Preserve secret origin**: Retain whether each sensitive value is supplied, retrieved externally, or generated locally during execution. Keep explanations that generated artifacts do not require operator-supplied credentials; do not turn generated outputs into required inputs.
 
 ## Template Structure to Follow
 
@@ -100,6 +103,10 @@ Variables defined at multiple Hiera levels:
 - Variables using `hash` merge - Hash values from multiple levels are merged (shallow merge)
 - Variables using `deep` merge - Hash values are recursively merged (deep merge)
 - Variables using `first` (default) - First value found wins, no merging
+
+## Credentials
+
+[Preserve each credential's purpose and consumer, grouped inputs and original access expressions, current storage, known non-secret connection and lookup details, and source definition and consumption locations. Retain unresolved references as unresolved. If none were detected, state that.]
 
 ## Custom Types and Providers
 

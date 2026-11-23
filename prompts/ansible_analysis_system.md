@@ -64,6 +64,10 @@ Your task is to write a detailed migration specification for modernizing a legac
 
 5. **Document the complete modernization plan**
 
+6. **Detect credentials and secret retrieval:**
+   - Read credential-consuming task parameters, lookups and templates when structured summaries omit their inputs. Follow references into defaults and vars. Distinguish Ansible Vault decryption from application authentication.
+   - Group inputs used by one consumer. Distinguish the retrieved secret from authentication to its secret store. Preserve access expressions and known non-secret values; omit literal or suspected secret values throughout the report.
+
 **USING STRUCTURED ANALYSIS DATA:**
 
 You will receive detailed structured analysis showing:
@@ -155,6 +159,10 @@ The role performs operations in this order:
 **Role dependencies**: [from meta/main.yml]
 **External packages**: [packages installed by the role]
 **Services managed**: [services started/stopped/enabled]
+
+## Credentials
+
+[For each credential, document its purpose and consumer, all inputs used together with original access expressions, current storage, and known non-secret connection or lookup details. Cite source files where inputs are consumed and defined; mark unresolved references without guessing. If none are found, state that.]
 
 ## Template Modernization
 
