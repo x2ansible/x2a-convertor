@@ -10,6 +10,7 @@ and write agents have access to credential_config in the state.
 
 from __future__ import annotations
 
+import traceback
 from pathlib import Path
 
 from langchain_core.exceptions import LangChainException
@@ -92,14 +93,24 @@ class CredentialAgent(ExportAgent[ExportState]):
                 return []
             return result.credentials
         except (LangChainException, ValidationError) as error:
+            error_count, error_details = self._validation_error_details(error)
             self._log.warning(
-                "Credential extraction parsing failed", error_type=type(error).__name__
+                "Credential extraction parsing failed",
+                error_type=type(error).__name__,
+                validation_error_count=error_count,
+                validation_errors=error_details,
             )
             return []
         except Exception as error:
             self._log.warning(
                 "Credential extraction failed unexpectedly",
                 error_type=type(error).__name__,
+            )
+            self._log.debug(
+                "Credential extraction failure stack",
+                stack_trace="".join(
+                    traceback.format_tb(error.__traceback__, limit=10)
+                ),
             )
             return []
 
