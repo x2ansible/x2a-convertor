@@ -16,11 +16,12 @@ Ansible role path: {{ ansible_path }}
 1. List the contents of `{{ ansible_path }}` to understand the role structure
 2. Read ALL task files under `{{ ansible_path }}/tasks/`
 3. Read `{{ ansible_path }}/defaults/main.yml` and `{{ ansible_path }}/vars/main.yml` if they exist
-4. Read `{{ ansible_path }}/handlers/main.yml` if it exists
+4. Read `{{ ansible_path }}/handlers/main.yml` if it exists, and `{{ ansible_path }}/meta/argument_specs.yml`. When present, read `{{ ansible_path }}/aap-configuration/controller_credential_types.yml` to identify injected role inputs.
 5. For each task file, check for:
    - Missing prerequisites (users, groups, directories referenced but never created)
    - Missing package dependencies (config files for packages not installed in the role)
    - Idempotency failures (commands without creates/removes guards)
    - Ordering issues (config before package install, service start before config)
+   - Argument specs missing defaults or externally supplied role inputs used by tasks or templates; check injected names, types, defaults, and whether inputs are always or conditionally required. Environment/file lookups and native authentication are not role arguments.
 6. Fix each issue you find by rewriting the affected file with minimal changes. Use `write_file` for molecule files, `ansible_write` for role files.
 7. Produce a review summary report
