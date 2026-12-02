@@ -54,9 +54,16 @@ class CredentialAgent(ExportAgent[ExportState]):
             return state.update(credential_config=CredentialConfig.empty())
 
         self._log.info(f"Extracted {len(credentials)} credentials")
-        credential_config = CredentialConfig.from_extracted(
-            credentials, str(state.module), get_settings().aap.org_name or "Default"
-        )
+        try:
+            credential_config = CredentialConfig.from_extracted(
+                credentials, str(state.module), get_settings().aap.org_name or "Default"
+            )
+        except ValueError as error:
+            self._log.warning(
+                "Credential configuration could not be generated; continuing",
+                error_type=type(error).__name__,
+            )
+            return state.update(credential_config=CredentialConfig.empty())
 
         state = self._write_credential_files(state, credential_config)
 
