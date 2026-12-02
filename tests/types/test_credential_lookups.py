@@ -399,9 +399,7 @@ class TestCredentialExtractionValidation:
             source_provider="direct",
             credential_type="Amazon Web Services",
             fields=[
-                CredentialField(
-                    id="access_key", target_field="username", label="Key"
-                ),
+                CredentialField(id="access_key", target_field="username", label="Key"),
                 CredentialField(
                     id="secret_key",
                     target_field="password",
@@ -424,9 +422,7 @@ class TestCredentialExtractionValidation:
             source_provider="direct",
             credential_type="Amazon Web Services",
             fields=[
-                CredentialField(
-                    id="access_key", target_field="username", label="Key"
-                ),
+                CredentialField(id="access_key", target_field="username", label="Key"),
                 CredentialField(
                     id="secret_key", target_field="password", label="Secret"
                 ),
