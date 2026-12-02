@@ -108,9 +108,7 @@ class CredentialAgent(ExportAgent[ExportState]):
             )
             self._log.debug(
                 "Credential extraction failure stack",
-                stack_trace="".join(
-                    traceback.format_tb(error.__traceback__, limit=10)
-                ),
+                stack_trace="".join(traceback.format_tb(error.__traceback__, limit=10)),
             )
             return []
 
