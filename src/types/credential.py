@@ -81,7 +81,10 @@ class CredentialLookup(BaseModel):
         )
         for key in required:
             if key not in inputs or inputs[key] == "":
-                inputs[key] = "{{ " + prefix + "_" + key + " }}"
+                variable = prefix + "_" + key
+                if definition.fields[key].secret:
+                    variable = "vault_" + variable
+                inputs[key] = "{{ " + variable + " }}"
         definition.validate_inputs(inputs)
         return {
             "name": name,
@@ -89,6 +92,28 @@ class CredentialLookup(BaseModel):
             "organization": organization,
             "inputs": inputs,
         }
+
+    @staticmethod
+    def secret_variable_names(
+        inputs: dict[str, str | bool],
+        definition: CredentialTypeDefinition,
+    ) -> tuple[str, ...]:
+        """Return variable references used by secret lookup fields."""
+        names: list[str] = []
+        for key, value in inputs.items():
+            if not definition.fields[key].secret:
+                continue
+            name = CredentialLookup._variable_reference(value)
+            if name is not None and name not in names:
+                names.append(name)
+        return tuple(names)
+
+    @staticmethod
+    def _variable_reference(value: str | bool) -> str | None:
+        if not isinstance(value, str):
+            return None
+        match = re.fullmatch(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}", value)
+        return match.group(1) if match else None
 
 
 class CredentialField(BaseModel):
@@ -438,20 +463,23 @@ class CredentialConfig:
 
     @property
     def secret_variable_names(self) -> tuple[str, ...]:
-        """Variable names for fields marked secret (passwords, keys, tokens).
+        """Names for secret credential fields and lookup authentication inputs.
 
         Tasks that reference these -- directly or via a rendered template --
         must set no_log so the values never reach job output.
         """
-        return tuple(
+        field_names = [
             field.id
             for cred in self.credentials
             for field in cred.fields
             if field.secret
+        ]
+        return tuple(
+            dict.fromkeys([*field_names, *self.resources.lookup_secret_variables])
         )
 
     def variables_as_xml(self) -> str:
-        """Render the credential variables as an XML block for prompt embedding.
+        """Render runtime bindings and secret lookup inputs for prompt embedding.
 
         Each variable carries its Jinja reference form and a `secret` flag so
         the write agent knows which values require no_log.
@@ -513,7 +541,9 @@ class CredentialConfig:
             validate_tasks_yaml=_render_validate_tasks(
                 list(resources.bindings.values())
             ),
-            variable_names=tuple(resources.bindings),
+            variable_names=tuple(
+                dict.fromkeys([*resources.bindings, *resources.lookup_secret_variables])
+            ),
             credentials=credentials,
             input_sources_yaml=resources.render_input_sources(),
             resources=resources,

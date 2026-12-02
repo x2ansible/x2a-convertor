@@ -85,10 +85,32 @@ class TestCredentialLookups:
         assert source["inputs"]["account"] == "engineering"
         assert source["name"] == credential.name
         assert source["inputs"]["url"] == "{{ module_url }}"
-        assert source["inputs"]["api_key"] == "{{ module_api_key }}"
+        assert source["inputs"]["api_key"] == "{{ vault_module_api_key }}"
+        assert config.resources.lookup_secret_variables == ["vault_module_api_key"]
+        assert (
+            '<variable name="vault_module_api_key" secret="true">'
+            "{{ vault_module_api_key }}</variable>"
+        ) in config.variables_as_xml()
         assert config.resources.input_sources[0]["source_credential"] == source["name"]
         assert source["name"] not in config.resources.job_credentials
         assert source["organization"] == "Engineering"
+
+    def test_explicit_lookup_secret_variable_is_registered(self):
+        credential = self.credential("A descriptive credential name")
+        credential.fields[0].lookup = self.lookup(
+            inputs={
+                "account": "engineering",
+                "api_key": "{{ custom_api_key }}",
+            }
+        )
+        config = CredentialConfig.from_extracted([credential], "module")
+
+        assert config.resources.lookup_secret_variables == ["custom_api_key"]
+        assert "custom_api_key" in config.secret_variable_names
+        assert (
+            '<variable name="custom_api_key" secret="true">'
+            "{{ custom_api_key }}</variable>"
+        ) in config.variables_as_xml()
 
     def test_different_lookup_providers_on_one_target_keep_distinct_sources(self):
         credential = self.credential()
@@ -194,7 +216,7 @@ class TestCredentialLookups:
         assert {row["name"] for row in lookups} == {"Primary", "Secondary"}
         assert len({row["inputs"]["api_key"] for row in lookups}) == 2
         assert all(
-            row["inputs"]["api_key"].startswith("{{ service_") for row in lookups
+            row["inputs"]["api_key"].startswith("{{ vault_service_") for row in lookups
         )
         assert len(config.resources.input_sources) == 2
 
@@ -245,7 +267,7 @@ class TestCredentialLookups:
         )
         assert lookup["inputs"] == {
             "aws_access_key": "{{ service_aws_access_key }}",
-            "aws_secret_key": "{{ service_aws_secret_key }}",
+            "aws_secret_key": "{{ vault_service_aws_secret_key }}",
         }
         assert config.resources.input_sources[0]["metadata"] == metadata
 
@@ -370,7 +392,7 @@ class TestCredentialExtractionValidation:
             if row["credential_type"] == lookup_type
         )
         assert source["inputs"][auth_field] == (
-            value or "{{ service_" + auth_field + " }}"
+            value or "{{ vault_service_" + auth_field + " }}"
         )
 
     @pytest.mark.parametrize(

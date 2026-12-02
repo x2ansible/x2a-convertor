@@ -24,6 +24,10 @@ class CredentialResources(BaseModel):
     bindings: dict[str, str] = Field(default_factory=dict)
     native_types: list[str] = Field(default_factory=list)
     job_credentials: dict[str, str] = Field(default_factory=dict)
+    lookup_secret_variables: list[str] = Field(
+        default_factory=list,
+        description="Secret operator variables used to configure lookup credentials",
+    )
 
     @classmethod
     def from_extracted(
@@ -100,14 +104,18 @@ class CredentialResources(BaseModel):
                 # Hash the name too: punctuation normalizes to underscores.
                 suffix = hashlib.sha256(name.encode()).hexdigest()[:8]
                 scope = f"{module_name}_{name}_{suffix}"
+            definition = catalog.get(lookup.credential_type)
             row = lookup.to_aap_credential(
                 credential.name,
                 scope,
                 organization,
-                catalog.get(lookup.credential_type),
+                definition,
             )
             if row is not None:
                 self._add_row(self.credentials, row, ("organization", "name"))
+                for variable in lookup.secret_variable_names(row["inputs"], definition):
+                    if variable not in self.lookup_secret_variables:
+                        self.lookup_secret_variables.append(variable)
             self.input_sources.append(
                 {
                     "source_credential": name,
