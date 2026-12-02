@@ -449,7 +449,7 @@ IMPORTANT: Use Ubuntu release names (bionic, focal) NOT version numbers ("18.04"
 
 ARGUMENT SPECS:
 Every role MUST include a meta/argument_specs.yml file that documents all role parameters.
-Generate this file AFTER writing defaults/main.yml, using the variables defined there.
+Generate this file AFTER writing defaults/main.yml and the role tasks. Cover defaults and externally supplied role inputs, including variables injected by AAP custom credentials.
 
 Write this file using ansible_write to: <role_path>/meta/argument_specs.yml
 
@@ -464,8 +464,8 @@ argument_specs:
     options:
       <variable_name>:
         type: <str|bool|int|float|dict|list>
-        required: <true if no default, false if default exists>
-        default: <value from defaults/main.yml>
+        required: <true only if needed on every execution and no default exists>
+        default: <value from defaults/main.yml; omit when no default exists>
         description: <what this variable controls>
 ```
 
@@ -481,8 +481,9 @@ For dict options with known structure, add `options:` to describe the nested key
 For list options with dict elements, add `elements: dict` and nested `options:`.
 
 Edge cases:
-- No defaults/main.yml: Generate an argument_specs with just `short_description` and no `options:`
-- Credential variables (injected by AAP at runtime, not in defaults): Include with `required: true` and no default, with a description noting they are injected by AAP credential types
+- No defaults/main.yml: Still document externally supplied role inputs. Omit `options:` only when the role has no parameters.
+- Credential variables injected as AAP extra variables: Document the actual injected variable name and type, with no default and a description identifying its AAP source. Use `required: true` only when needed on every execution. For conditionally used inputs, use `required: false` and describe when they are needed; this does not replace runtime credential checks.
+- Environment/file lookups and native connection authentication are not role parameters. Do not add argument options for their source names or for authentication used only by an AAP external lookup.
 - Variables from vars/main.yml: These are role-internal and should NOT appear in argument_specs (they are not user-facing parameters)
 
 Example: given defaults/main.yml containing:

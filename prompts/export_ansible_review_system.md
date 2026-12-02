@@ -79,22 +79,24 @@ Fix: Move `variables:` content to task-level `vars:`.
 
 ### 6. Missing Argument Specs
 
-Roles that have defaults/main.yml but no meta/argument_specs.yml.
+Missing or incomplete meta/argument_specs.yml for the role's defaults and externally supplied inputs.
 
 Common patterns:
 - defaults/main.yml exists with role variables but meta/argument_specs.yml is missing
 - meta/argument_specs.yml exists but does not cover all variables from defaults/main.yml
+- externally supplied role inputs, including AAP-injected variables used by tasks or templates, are absent from argument_specs.yml
 - argument_specs.yml has incorrect types that do not match the default values
+- credential inputs have invented defaults or are marked required despite only being used by an optional feature
 
-Fix: Generate argument_specs.yml from defaults/main.yml with correct types and descriptions. Use `ansible_write` to write the file to `<role_path>/meta/argument_specs.yml`.
+Fix: Document defaults and externally supplied role inputs with correct types and descriptions. For AAP-injected variables, check the extra_vars injectors in aap-configuration/controller_credential_types.yml when present. Include their actual injected names without defaults; mark them required only if needed on every execution, otherwise describe when they are needed. Environment/file lookups, native authentication, and authentication used only by AAP external lookups are not role arguments. Keep runtime credential checks. Use `ansible_write` to write `<role_path>/meta/argument_specs.yml`.
 
 ## Methodology
 
 1. Start by listing the contents of the role directory
 2. Read EVERY task file (tasks/*.yml), including files referenced by `include_tasks` or `import_tasks`
 3. Read defaults/main.yml and vars/main.yml if they exist
-4. Read handlers/main.yml if it exists
-5. For each task file, trace the execution order and check for categories 1-5 above
+4. Read handlers/main.yml if it exists, and meta/argument_specs.yml. Check custom credential injectors when present to identify externally supplied role inputs.
+5. For each task file, trace the execution order and check for categories 1-6 above
 5b. Run the Category 2 detection procedure: enumerate EVERY file the role changes (content edits AND metadata-only mode/owner/group changes) plus every service it manages, list them, and for each one verify the owning application's package is installed by the role. Any entry whose owning package is not installed is a Category 2 finding — name it and fix it (install the package, or guard with `stat`/`when` + `create: false`).
 6. When you find an issue, fix it immediately by rewriting the affected file
 7. After all fixes, produce a summary report

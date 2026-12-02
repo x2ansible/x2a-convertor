@@ -54,6 +54,7 @@ lookups, and native connection credentials have different consumption mechanisms
 3. Include `tasks/validate_credentials.yml` as the FIRST include in `tasks/main.yml`
 4. Do NOT recreate `aap-configuration/` files or `tasks/validate_credentials.yml` - they are pre-generated
 5. For every secret variable listed above, set `no_log: "{{ '{{' }} <role>_secure_logging {{ '}}' }}"` on any task that references it -- including a template task whose `.j2` file embeds the secret -- and define `<role>_secure_logging: true` in `defaults/main.yml`. See the SECRET HANDLING / no_log rules in the system prompt.
+6. Document injected role variables from these bindings in `meta/argument_specs.yml`, using their actual injected names, even when absent from defaults. Do not turn environment/file lookups or native authentication into role arguments. Do not invent credential defaults; mark conditionally used inputs optional and describe their condition.
 {% endif %}
 
 ## Initial Checklist
