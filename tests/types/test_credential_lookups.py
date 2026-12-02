@@ -393,6 +393,48 @@ class TestCredentialExtractionValidation:
         with pytest.raises(ValidationError, match=expected):
             CredentialExtractionOutput(credentials=[credential])
 
+    def test_unknown_catalog_input_is_a_structured_output_error(self):
+        credential = ExtractedCredential(
+            name="Cloud",
+            source_provider="direct",
+            credential_type="Amazon Web Services",
+            fields=[
+                CredentialField(
+                    id="access_key", target_field="username", label="Key"
+                ),
+                CredentialField(
+                    id="secret_key",
+                    target_field="password",
+                    label="Secret",
+                    secret=True,
+                ),
+                CredentialField(
+                    id="region",
+                    target_field="not_a_catalog_input",
+                    label="Region",
+                ),
+            ],
+        )
+        with pytest.raises(ValidationError, match="unknown inputs"):
+            CredentialExtractionOutput(credentials=[credential])
+
+    def test_catalog_secret_input_must_be_marked_secret(self):
+        credential = ExtractedCredential(
+            name="Cloud",
+            source_provider="direct",
+            credential_type="Amazon Web Services",
+            fields=[
+                CredentialField(
+                    id="access_key", target_field="username", label="Key"
+                ),
+                CredentialField(
+                    id="secret_key", target_field="password", label="Secret"
+                ),
+            ],
+        )
+        with pytest.raises(ValidationError, match="must be marked secret"):
+            CredentialExtractionOutput(credentials=[credential])
+
     def test_required_fields_feedback_identifies_source_ids(self):
         credential = ExtractedCredential(
             name="Cloud",
@@ -415,3 +457,25 @@ class TestCredentialExtractionValidation:
         assert "required_fields" in feedback and "source field IDs" in feedback
         assert "access_key" in feedback and "secret_key" in feedback
         assert "target_field" in feedback
+
+
+class TestCredentialResourceConflicts:
+    def test_conflicting_resource_declarations_raise_value_error(self):
+        credentials = [
+            ExtractedCredential(
+                name="Primary",
+                source_provider="direct",
+                identity="shared",
+                fields=[CredentialField(id="username", label="Username")],
+            ),
+            ExtractedCredential(
+                name="Secondary",
+                source_provider="direct",
+                identity="shared",
+                fields=[CredentialField(id="token", label="Token", secret=True)],
+            ),
+        ]
+        with pytest.raises(
+            ValueError, match="Conflicting credential resource declarations"
+        ):
+            CredentialConfig.from_extracted(credentials, "service")

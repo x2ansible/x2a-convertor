@@ -18,6 +18,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
+from pydantic import ValidationError
 
 from src.config import get_settings
 from src.config.settings import SummaryContextSize
@@ -385,9 +386,14 @@ Retry your response now, ensuring it matches the schema structure exactly."""
                 "parsing_error",
                 f"Model returned None instead of calling {schema_name} tool",
             )
+            validation_error_count, validation_error_details = (
+                self._validation_error_details(parsing_error)
+            )
             self._log.error(
                 f"Structured output validation failed for schema '{schema_name}' (attempt {attempt + 1}/{max_retries})",
                 error_type=type(parsing_error).__name__,
+                validation_error_count=validation_error_count,
+                validation_errors=validation_error_details,
             )
 
             if attempt == max_retries - 1:
@@ -401,6 +407,23 @@ Retry your response now, ensuring it matches the schema structure exactly."""
             current_messages.append({"role": "user", "content": error_message})
 
         return None
+
+    @staticmethod
+    def _validation_error_details(
+        error: Any,
+    ) -> tuple[int, list[dict[str, str]]]:
+        """Return validation locations and types without rejected input values."""
+        if not isinstance(error, ValidationError):
+            return 0, []
+        errors = error.errors(include_input=False)
+        details = [
+            {
+                "location": ".".join(str(part) for part in item["loc"]),
+                "type": item["type"],
+            }
+            for item in errors[:10]
+        ]
+        return len(errors), details
 
     def invoke_llm(
         self,

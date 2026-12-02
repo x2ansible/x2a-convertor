@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -105,6 +106,7 @@ class CredentialCatalog(BaseModel):
     types: list[CredentialTypeDefinition]
 
     @classmethod
+    @cache
     def load(cls) -> CredentialCatalog:
         path = Path(__file__).with_name("credential_catalog.yml")
         return cls.model_validate(yaml.safe_load(path.read_text()))
