@@ -11,7 +11,6 @@ from src.inputs.bmc.evidence import BlueprintEvidence
 from src.inputs.bmc.inspect_tool import InspectExportTool
 from src.inputs.bmc.mapping_tool import InspectMappingTool
 from src.inputs.bmc.script_tool import RequestNshAnalysisTool
-from src.inputs.bmc.specification import InputSpecification
 from src.inputs.bmc.state import BMCState
 from src.inputs.input_agent import InputAgent
 from src.types.document import DocumentFile
@@ -71,9 +70,3 @@ class BlueprintAgent(InputAgent[BMCState]):
             {"role": "system", "content": system},
             {"role": "user", "content": task},
         ]
-
-    @staticmethod
-    def report(state: BMCState) -> str:
-        return InputSpecification.from_export(state.require_export()).compose(
-            state.blueprint
-        )
