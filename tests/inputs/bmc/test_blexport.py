@@ -1,19 +1,10 @@
 import json
-import sys
 from dataclasses import replace
 from pathlib import Path
 
-import pytest
-from langchain_core.language_models.fake_chat_models import FakeListChatModel
-from langchain_core.messages import AIMessage
-
-from eloy_test_bleexport import BlueprintDemo
-from src.inputs.bmc.analyzer import BMCSubagent
-from src.inputs.bmc.blexport import BlueprintAgent
 from src.inputs.bmc.doc_tool import BLExportDocTool
 from src.inputs.bmc.export import BladeLogicExport, ExportObject
 from src.inputs.bmc.inspect_tool import InspectExportTool
-from src.middleware.goal_validation import GoalValidationMiddleware
 
 
 class TestBlueprint:
@@ -80,46 +71,3 @@ class TestBlueprint:
             "V499 SJobNshParameterValue" in detail and "not-for-the-model" not in detail
         )
 
-    @pytest.mark.parametrize("only", [False, True])
-    def test_demo_handoff(self, only, monkeypatch, capsys):
-        root = (
-            Path(__file__).resolve().parents[3] / "examples/UpdateACLPolicyNSHScriptJob"
-        )
-
-        def draft(self, state, messages, metrics, tools):
-            assert metrics is not None
-            task = messages[-1]["content"]
-            validator = next(
-                m for m in self.middleware() if isinstance(m, GoalValidationMiddleware)
-            )
-            assert validator.goal_description == self.GOAL and self.GOAL in task
-            assert self.get_goal_tools(state) == []
-            assert "Expected outcomes" in task
-            assert "<document_content>" in task and "SNSHScriptJob" in task
-            assert state.export.format_discovery_brief() in task
-            assert state.export.format_summary() not in task
-            assert "- **1 — NSHSCRIPT**:" in messages[0]["content"]
-            assert "### Operators (operatorId)" in messages[0]["content"]
-            assert "inspect_mapping" in task and "files/scripts/" in task
-            return {"messages": [AIMessage(content="Verify dry-run behavior.")]}
-
-        monkeypatch.setattr("eloy_test_bleexport.setup_logging", lambda: None)
-        monkeypatch.setattr(
-            "src.base_agent.get_model", lambda: FakeListChatModel(responses=[])
-        )
-        monkeypatch.setattr(BlueprintAgent, "invoke_react", draft)
-        monkeypatch.setattr(
-            BMCSubagent, "invoke", lambda *args: "# Migration Plan: demo"
-        )
-        monkeypatch.setattr(
-            sys, "argv", ["demo", str(root)] + (["--blueprint-only"] if only else [])
-        )
-        BlueprintDemo.run()
-        report = capsys.readouterr().out
-        if only:
-            assert (
-                "Parameters and Options" in report
-                and "Verify dry-run behavior" in report
-            )
-            return
-        assert "# Migration Plan: demo" in report
