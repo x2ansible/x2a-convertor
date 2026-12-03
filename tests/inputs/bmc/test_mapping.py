@@ -8,8 +8,8 @@ from langchain_core.language_models.fake_chat_models import (
 from langchain_core.messages import AIMessage
 
 from src.inputs.bmc.blexport import BlueprintAgent
-from src.inputs.bmc.export import BladeLogicExport
-from src.inputs.bmc.mapping import ImportMapping
+from src.inputs.bmc.export import BladeLogicExport, ExportObject
+from src.inputs.bmc.mapping import ImportMapping, MappingRow
 from src.inputs.bmc.state import BMCState
 from src.types.telemetry import Telemetry
 
@@ -21,8 +21,59 @@ class LookupModel(FakeMessagesListChatModel):
 
 class TestMappingLookup:
     def test_agents_can_follow_same_named_job_and_depot_to_distinct_rows(self):
-        root = Path(__file__).parents[3] / "examples/AutoLocate"
-        export = BladeLogicExport.from_path(root)
+        root = Path("AutoLocate")
+        mapping = ImportMapping(
+            "mapping.xml: 2 import mapping rows; 0 unsupported entries.",
+            [
+                MappingRow(
+                    "mapping.xml grouped_object_mapping[1]",
+                    "NSHSCRIPT",
+                    "AutoLocate",
+                    "/ZipKits/AutoLocate",
+                    "8",
+                ),
+                MappingRow(
+                    "mapping.xml grouped_object_mapping[2]",
+                    "NSH_SCRIPT_JOB",
+                    "AutoLocate",
+                    "/ZipKits/AutoLocate",
+                    "9",
+                ),
+            ],
+            parsed=True,
+        )
+        export = BladeLogicExport(
+            Path("blexport.xml"),
+            "not exported",
+            [
+                ExportObject(
+                    "O3995",
+                    "SNSHScriptJob",
+                    {
+                        "jobId": "3995",
+                        "jobVersionId": "1",
+                        "name": "AutoLocate",
+                        "objectTypeId": "111",
+                        "groupId": "9",
+                    },
+                    [],
+                ),
+                ExportObject(
+                    "O4015",
+                    "SDepotObject",
+                    {
+                        "depotObjectId": "4015",
+                        "depotObjectVersionId": "1",
+                        "name": "AutoLocate",
+                        "objectTypeId": "1",
+                        "groupId": "8",
+                    },
+                    [],
+                ),
+            ],
+            [],
+            mapping=mapping,
+        )
         state = BMCState(path=str(root), user_message="", export=export)
         tools = BlueprintAgent(model=FakeListChatModel(responses=[]))._get_tools(state)
         lookup = next(t for t in tools if t.name == "inspect_mapping")

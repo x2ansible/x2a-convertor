@@ -16,6 +16,11 @@ from src.types.telemetry import AgentMetrics
 
 
 class NshDocument(DocumentFile):
+    @classmethod
+    def from_path(cls, file_path: str | Path) -> NshDocument:
+        document = DocumentFile.from_path(file_path)
+        return cls(document.path, document.content)
+
     def numbered(self, display_path: Path | None = None) -> DocumentFile:
         lines = (
             f"{number}: {line}"

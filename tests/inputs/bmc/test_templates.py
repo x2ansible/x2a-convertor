@@ -4,17 +4,99 @@ import pytest
 
 from src.inputs.bmc.export import BladeLogicExport, ExportObject
 
-OPENSSL = (
-    Path(__file__).parents[3]
-    / "examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template"
-    / "openssl-CVE-2015-1793-dc"
-)
+
+def template_export() -> BladeLogicExport:
+    template_key = {"templateId": "1", "templateVersionId": "1"}
+    group_key = {"crGroupId": "5", "crGroupVersionId": "1"}
+    objects = [
+        ExportObject(
+            "O1783",
+            "STemplate",
+            template_key
+            | group_key
+            | {
+                "name": "openssl-CVE-2015-1793",
+                "description": "https://example.test/openssl-CVE-2015-1793",
+            },
+            [],
+        ),
+        ExportObject(
+            "O1800",
+            "SComplianceJob",
+            {"jobId": "2", "jobVersionId": "1", "name": "openssl audit"},
+            [],
+        ),
+        ExportObject(
+            "O1801",
+            "SJobTemplate",
+            {"jobId": "2", "jobVersionId": "1"} | template_key,
+            [],
+        ),
+        ExportObject(
+            "O1944",
+            "SExtendedObjectClass",
+            template_key
+            | {
+                "name": "openssl version",
+                "execScript": "openssl version",
+                "remoteExecute": "true",
+                "osId": "3",
+            },
+            [],
+        ),
+        ExportObject(
+            "O1931",
+            "STemplatePart",
+            template_key
+            | {
+                "templatePartId": "1",
+                "assetPath": "openssl version",
+                "recurse": "true",
+            },
+            [],
+        ),
+    ]
+    for index in range(4):
+        rule_id = str(1951 + index)
+        objects.extend(
+            [
+                ExportObject(
+                    f"O{rule_id}",
+                    "SComplianceRuleGroupRule",
+                    group_key
+                    | {
+                        "sequenceId": str(index),
+                        "complianceRuleId": rule_id,
+                        "complianceRuleVersionId": "1",
+                    },
+                    [],
+                ),
+                ExportObject(
+                    f"R{rule_id}",
+                    "SComplianceRule",
+                    {
+                        "complianceRuleId": rule_id,
+                        "complianceRuleVersionId": "1",
+                        "name": f"openssl rule {index}",
+                        "ruleString": (
+                            '"Extended Object Entry:openssl version//*"\n'
+                            'openssl does not contain "1.0. version\n'
+                            "a missing depot binding is not a missing script"
+                        ),
+                        "commentedOut": "false",
+                        "autoRepair": "false",
+                    },
+                    [],
+                ),
+            ]
+        )
+    return BladeLogicExport(Path("blexport.xml"), "not exported", objects, [])
 
 
 class TestTemplateCatalog:
     @pytest.fixture
     def export(self) -> BladeLogicExport:
-        return BladeLogicExport.from_path(OPENSSL)
+        return template_export()
 
     def test_shared_template_is_listed_once_with_command_part_and_rule(self, export):
         (content,) = export.graph.template_content.templates
@@ -29,7 +111,7 @@ class TestTemplateCatalog:
             "  - part 1 (O1931): asset path `openssl version` (recurse=true)" in lines
         )
         assert (
-            "  - rule 0: cve-2015-1793 (O1951 via O1950; "
+            "  - rule 0: openssl rule 0 (R1951 via O1951; "
             "commentedOut=false, autoRepair=false)" in lines
         )
         assert sum('does not contain "1.0.' in line for line in lines) == 4
@@ -76,10 +158,7 @@ class TestTemplateCatalog:
             ),
         ]
         export = BladeLogicExport(
-            Path("blexport.xml"),
-            "DBKey:SJobKeyImpl:2-1",
-            records,
-            [],
+            Path("blexport.xml"), "DBKey:SJobKeyImpl:2-1", records, []
         )
         lines = export.graph.template_content.format_lines()
         assert lines[1] == "  - rule 2: first (R8 via G2)"
