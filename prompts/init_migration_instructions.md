@@ -22,6 +22,7 @@ Follow these steps in order:
 1. **Module Discovery**: The full file listing is already provided - use it to identify technologies present from file extensions and directory structure. If the technology is ambiguous or the tree was truncated, use `file_search` to confirm. **For each module you identify, you must read its primary entrypoint file before writing its MODULE INVENTORY entry**
    - `file_search(pattern="**/manifests/init.pp")` — discovers Puppet modules
    - `file_search(pattern="**/recipes/default.rb")` — discovers Chef cookbooks
+   - `file_search(pattern="**/blexport.xml")` — each extracted BladeLogic export directory is a module, not each bundled script
    - `file_search(pattern="**/*.psd1")` — discovers PowerShell module manifests
 
    Repositories sometimes mix technologies (e.g., Puppet modules with PowerShell scripts inside) - check the tree carefully before assuming a single technology.

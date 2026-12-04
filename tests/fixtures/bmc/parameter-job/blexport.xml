@@ -1,0 +1,33 @@
+<model_object_graph>
+  <source_key>DBKey:SJobKeyImpl:11-2</source_key>
+  <relationship_list><reference id="R1" source="SJobDepotObject" target="SNSHScriptJob" type="external_part">
+    <field_map_list>
+      <field_map><local_field_name>jobId</local_field_name><target_field_name>jobId</target_field_name></field_map>
+      <field_map><local_field_name>jobVersionId</local_field_name><target_field_name>jobVersionId</target_field_name></field_map>
+    </field_map_list>
+  </reference></relationship_list>
+  <object_list>
+    <object_info id="O1"><object class="SNSHScriptJob"><field_list>
+      <field name="jobId">11</field><field name="jobVersionId">2</field><field name="name">Inventory report</field>
+      <field name="objectTypeId">111</field><field name="groupId">20</field>
+    </field_list></object><link_list><link reference="R1" object="O2"/></link_list></object_info>
+    <object_info id="O2"><object class="SJobDepotObject"><field_list>
+      <field name="jobId">11</field><field name="jobVersionId">2</field><field name="depotObjectId">7</field><field name="depotObjectVersionId">1</field>
+    </field_list></object></object_info>
+    <object_info id="O3"><object class="SDepotObject"><field_list>
+      <field name="depotObjectId">7</field><field name="depotObjectVersionId">1</field><field name="name">Inventory</field>
+    </field_list></object></object_info>
+    <object_info id="O4"><object class="SNshParameter"><field_list>
+      <field name="depotObjectId">7</field><field name="depotObjectVersionId">1</field><field name="nshParameterId">1</field><field name="parameterName">target</field>
+    </field_list></object></object_info>
+    <object_info id="O5"><object class="SNshParameter"><field_list>
+      <field name="depotObjectId">7</field><field name="depotObjectVersionId">1</field><field name="nshParameterId">2</field><field name="parameterName">format</field>
+    </field_list></object></object_info>
+    <object_info id="O6"><object class="SDepotObjectLocation"><field_list>
+      <field name="depotObjectId">7</field><field name="depotObjectVersionId">1</field><field name="fileLocationId">9</field>
+    </field_list></object></object_info>
+    <object_info id="O7"><object class="SFileLocation"><field_list>
+      <field name="fileLocationId">9</field><field name="relativePath">scripts/report.nsh</field>
+    </field_list></object></object_info>
+  </object_list>
+</model_object_graph>

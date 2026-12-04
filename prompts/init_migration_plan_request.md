@@ -11,7 +11,7 @@ The repository tree is provided below. This should be a high-level (10,000-foot 
 Based on your findings, create a comprehensive `{migration_plan_file}` file that follows the template structure.
 
 Focus on:
-1. Identifying the current technology (Chef, Puppet, Salt, PowerShell, etc.) from file extensions and structure (.rb for Chef, .ps1/.psm1/.psd1 for PowerShell, .pp for Puppet, .sls for Salt)
+1. Identifying the current technology (Chef, Puppet, Salt, PowerShell, etc.) from file extensions and structure (.rb for Chef, .ps1/.psm1/.psd1 for PowerShell, .pp for Puppet, .sls for Salt, blexport.xml for BladeLogic; use its containing export directory as the module path)
 2. Cataloging all modules/cookbooks/manifests and their purposes
 3. Mapping dependencies (Berksfile, Policyfile, metadata, etc.)
 4. Identifying configuration files, secrets, and security considerations

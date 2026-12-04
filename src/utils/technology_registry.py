@@ -92,9 +92,13 @@ def register_defaults() -> None:
     """
     from src.exporters.to_ansible import ToAnsibleSubagent
     from src.inputs.ansible import AnsibleSubagent
+    from src.inputs.bmc.analyzer import BMCSubagent
     from src.inputs.chef import ChefSubagent
     from src.inputs.powershell import PowerShellSubagent
     from src.inputs.puppet import PuppetSubagent
+
+    TechnologyRegistry.register_analyzer(Technology.BMC, BMCSubagent)
+    TechnologyRegistry.register_exporter(Technology.BMC, ToAnsibleSubagent)
 
     TechnologyRegistry.register_analyzer(Technology.CHEF, ChefSubagent)
     TechnologyRegistry.register_exporter(Technology.CHEF, ToAnsibleSubagent)

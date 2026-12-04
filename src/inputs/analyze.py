@@ -12,6 +12,7 @@ from langgraph.graph.state import CompiledStateGraph
 from src.const import MIGRATION_PLAN_FILE
 from src.inputs.analyze_state import MigrationState
 from src.inputs.module_selection_agent import ModuleSelectionAgent
+from src.inputs.plan_header import MigrationPlanHeader
 from src.model import get_model, get_runnable_config
 from src.types import Telemetry, telemetry_context
 from src.utils.logging import get_logger
@@ -96,8 +97,7 @@ class MigrationAnalysisWorkflow:
 
     def _prepend_frontmatter(self, path: str, content: str) -> str:
         """Prepend YAML frontmatter with source-path to migration plan content."""
-        frontmatter = f"---\nsource-path: {path}\n---\n\n"
-        return frontmatter + content
+        return MigrationPlanHeader.prepend(path, content)
 
     @staticmethod
     def _strip_wrapping_code_fence(content: str) -> str:
