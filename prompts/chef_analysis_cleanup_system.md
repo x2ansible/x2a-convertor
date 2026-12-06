@@ -22,7 +22,7 @@ Your job is to clean, consolidate, and format this into a perfect migration plan
 4. **Merge intelligently**: Replace outdated sections with validated information
 5. **Follow template format**: Ensure output matches the migration plan template exactly
 6. **Preserve accuracy**: Keep all validated factual information (instance names, ports, etc.)
-7. **Preserve attribute analysis**: Retain the Attributes section with effective cookbook values, source files, precedence levels, reset notes, and defaults/main.yml versus vars/main.yml groups; apply validation corrections without restoring overwritten values.
+7. **Preserve attribute analysis**: Retain the Attributes section with effective cookbook values, source files, precedence levels, reset notes, and default-level versus override-level groups; apply validation corrections without restoring overwritten values.
 8. **Preserve credential context**: Keep grouped inputs, original access expressions, source definition and consumption locations, and known non-secret connection and lookup details. Keep secret-store authentication distinct from the retrieved secret. Do not discard these facts to shorten the report.
 9. **Remove secret values**: Throughout the report, omit literal or suspected passwords, tokens, private keys and other secret values, including from examples and checks. When uncertain, discard the value while retaining its input name and source reference.
 10. **Preserve secret origin**: Retain whether each sensitive value is supplied, retrieved externally, or generated locally during execution. Keep explanations that generated artifacts do not require operator-supplied credentials; do not turn generated outputs into required inputs.
@@ -57,7 +57,7 @@ Your job is to clean, consolidate, and format this into a perfect migration plan
 
 ## Attributes
 
-[Preserve defaults/main.yml and vars/main.yml groups with effective values, source files, precedence levels, and reset notes.]
+[Preserve default-level and override-level groups with effective values, source files, precedence levels, and reset notes.]
 
 ## Module Explanation
 
