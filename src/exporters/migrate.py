@@ -4,6 +4,8 @@ from typing import Literal
 from langgraph.graph import END, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from src.config import get_settings
+from src.exporters.models import AAPConfigSpec
 from src.exporters.module_selection_agent import ModuleSelectionAgent
 from src.exporters.state import ExportState
 from src.model import get_model, get_runnable_config
@@ -81,6 +83,7 @@ class MigrationAgent:
             high_level_migration_plan=state.high_level_migration_plan,
             directory_listing=state.directory_listing,
             source_technology=technology,
+            aap_config_spec=state.aap_config_spec,
         )
 
         return state.update(
@@ -111,6 +114,11 @@ def migrate_module(
     module_migration_plan,
     high_level_migration_plan,
     source_dir,
+    target_repo: str | None = None,
+    target_branch: str | None = None,
+    project_id: str | None = None,
+    scm_credential_name: str | None = None,
+    execution_environment_name: str | None = None,
 ) -> ExportState:
     """Based on the migration plan produced within analysis, this will migrate the project"""
     logger.info(f"Migrating: {source_dir}")
@@ -138,6 +146,25 @@ def migrate_module(
     technology = Technology(source_technology)
     logger.info(f"Source technology: {technology.value}")
 
+    aap_config_spec = None
+    if target_repo and target_branch:
+        aap_settings = get_settings().aap
+        resolved_project_id = project_id or str(module_name)
+        aap_config_spec = AAPConfigSpec(
+            project_id=resolved_project_id,
+            project_name=aap_settings.project_name or resolved_project_id,
+            organization=aap_settings.org_name or "Default",
+            target_repository_url=target_repo,
+            target_branch=target_branch,
+            scm_credential_name=scm_credential_name,
+            execution_environment_name=execution_environment_name,
+        )
+    elif target_repo or target_branch:
+        logger.warning(
+            "Skipping AAP Config-as-Code generation because both target repository "
+            "and branch are required"
+        )
+
     # Run the migration agent
     workflow = MigrationAgent()
     initial_state = ExportState(
@@ -153,6 +180,7 @@ def migrate_module(
         validation_report="",
         last_output="",
         source_technology=technology,
+        aap_config_spec=aap_config_spec,
     )
 
     result = workflow.invoke(initial_state)

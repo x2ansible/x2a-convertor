@@ -14,9 +14,13 @@ from langgraph.graph import END, START, StateGraph
 
 from src.exporters.aap_discovery_agent import AAPDiscoveryAgent
 from src.exporters.credential_agent import CredentialAgent
+from src.exporters.models import AAPConfigSpec
 from src.exporters.molecule_agent import MoleculeAgent
 from src.exporters.planning_agent import PlanningAgent
 from src.exporters.review_agent import ReviewAgent
+from src.exporters.services.aap_config_as_code import (
+    AAPConfigAsCodeGenerator,
+)
 from src.exporters.services.ansible_scaffold import AnsibleProject
 from src.exporters.state import ExportState
 from src.exporters.types import MigrationCategory
@@ -44,6 +48,7 @@ class MigrationPhase(StrEnum):
     WRITING = "writing"
     MOLECULE_TESTING = "molecule_testing"
     REVIEWING = "reviewing"
+    GENERATING_AAP_CONFIG = "generating_aap_config"
     VALIDATING = "validating"
     COMPLETE = "complete"
     FAILED = "failed"
@@ -110,6 +115,7 @@ class ToAnsibleSubagent:
         workflow.add_node("molecule_testing", self.molecule_agent)
         workflow.add_node("review_role", self.review_agent)
         workflow.add_node("validate_migration", self.validation_agent)
+        workflow.add_node("generate_aap_config", self._generate_aap_config)
         workflow.add_node("finalize", self._finalize)
 
         workflow.add_edge(START, "scaffold_project")
@@ -131,6 +137,9 @@ class ToAnsibleSubagent:
         workflow.add_conditional_edges("review_role", self._check_failure_after_agent)
         workflow.add_conditional_edges(
             "molecule_testing", self._check_failure_after_agent
+        )
+        workflow.add_conditional_edges(
+            "generate_aap_config", self._check_failure_after_agent
         )
         workflow.add_conditional_edges(
             "validate_migration", self._check_failure_after_agent
@@ -188,6 +197,7 @@ class ToAnsibleSubagent:
         "write_migration",
         "molecule_testing",
         "review_role",
+        "generate_aap_config",
         "validate_migration",
         "finalize",
     ]:
@@ -206,8 +216,33 @@ class ToAnsibleSubagent:
         if state.current_phase == MigrationPhase.REVIEWING:
             return "molecule_testing"
         if state.current_phase == MigrationPhase.MOLECULE_TESTING:
+            return "generate_aap_config"
+        if state.current_phase == MigrationPhase.GENERATING_AAP_CONFIG:
             return "validate_migration"
         return "finalize"
+
+    def _generate_aap_config(self, state: ExportState) -> ExportState:
+        """Write deterministic AAP resources after their referenced playbook exists."""
+        if state.aap_config_spec is None:
+            logger.info(
+                "Skipping AAP Config-as-Code generation because no AAP "
+                "configuration spec was provided"
+            )
+            return state.update(current_phase=MigrationPhase.GENERATING_AAP_CONFIG)
+
+        try:
+            result = AAPConfigAsCodeGenerator.from_state(state).generate()
+        except (OSError, ValueError) as error:
+            reason = f"AAP Config-as-Code generation failed: {error}"
+            logger.exception(reason)
+            return state.mark_failed(reason).update(current_phase=MigrationPhase.FAILED)
+
+        logger.info(
+            "Generated AAP configuration",
+            module_directory=str(result.module_directory),
+            changed=result.changed,
+        )
+        return state.update(current_phase=MigrationPhase.GENERATING_AAP_CONFIG)
 
     def _finalize(self, state: ExportState) -> ExportState:
         """Finalize migration and report results."""
@@ -243,6 +278,7 @@ class ToAnsibleSubagent:
         high_level_migration_plan: DocumentFile,
         directory_listing: list[str],
         source_technology=None,
+        aap_config_spec: AAPConfigSpec | None = None,
     ) -> ExportState:
         """Execute the complete migration workflow.
 
@@ -270,6 +306,7 @@ class ToAnsibleSubagent:
             checklist=None,
             aap_discovery=None,
             credential_config=None,
+            aap_config_spec=aap_config_spec,
             source_technology=source_technology or Technology.CHEF,
             failed=False,
             failure_reason="",

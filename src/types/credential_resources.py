@@ -29,6 +29,11 @@ class CredentialResources(BaseModel):
         description="Secret operator variables used to configure lookup credentials",
     )
 
+    @property
+    def job_credential_names(self) -> tuple[str, ...]:
+        """Return only the credentials extracted for this migration run."""
+        return tuple(self.job_credentials)
+
     @classmethod
     def from_extracted(
         cls, credentials: list[ExtractedCredential], module_name: str, organization: str

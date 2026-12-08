@@ -150,6 +150,31 @@ def analyze(user_requirements, source_dir) -> None:
         "Example: migration-plan.md"
     ),
 )
+@click.option(
+    "--target-repo",
+    default=None,
+    help="Git repository URL used by the generated AAP Project.",
+)
+@click.option(
+    "--target-branch",
+    default=None,
+    help="Git branch used by the generated AAP Project.",
+)
+@click.option(
+    "--project-id",
+    default=None,
+    help="Stable migration ID used to name the AAP Project and Job Template.",
+)
+@click.option(
+    "--scm-credential-name",
+    default=None,
+    help="Optional existing SCM credential name for the generated AAP Project.",
+)
+@click.option(
+    "--execution-environment-name",
+    default=None,
+    help="Optional existing Execution Environment name for the generated Job Template.",
+)
 @handle_exceptions
 def migrate(
     user_requirements,
@@ -157,6 +182,11 @@ def migrate(
     source_dir,
     module_migration_plan,
     high_level_migration_plan,
+    target_repo,
+    target_branch,
+    project_id,
+    scm_credential_name,
+    execution_environment_name,
 ) -> None:
     """Migrate project based on migration plan from analysis"""
     migrate_module(
@@ -165,6 +195,11 @@ def migrate(
         module_migration_plan,
         high_level_migration_plan,
         source_dir=source_dir,
+        target_repo=target_repo,
+        target_branch=target_branch,
+        project_id=project_id,
+        scm_credential_name=scm_credential_name,
+        execution_environment_name=execution_environment_name,
     )
 
 
