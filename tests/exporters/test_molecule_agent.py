@@ -224,6 +224,8 @@ def test_workflow_generates_molecule_after_review():
     state = state.update(current_phase=MigrationPhase.REVIEWING)
     assert orchestrator._check_failure_after_agent(state) == "molecule_testing"
     state = state.update(current_phase=MigrationPhase.MOLECULE_TESTING)
+    assert orchestrator._check_failure_after_agent(state) == "generate_aap_config"
+    state = state.update(current_phase=MigrationPhase.GENERATING_AAP_CONFIG)
     assert orchestrator._check_failure_after_agent(state) == "validate_migration"
     failed_molecule_state = state.mark_failed("Molecule generation failed")
     assert orchestrator._check_failure_after_agent(failed_molecule_state) == "finalize"

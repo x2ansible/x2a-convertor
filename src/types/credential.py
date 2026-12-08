@@ -462,6 +462,11 @@ class CredentialConfig:
         return len(self.credentials) > 0
 
     @property
+    def job_credential_names(self) -> tuple[str, ...]:
+        """Names of generated credentials intended for Job Template attachment."""
+        return self.resources.job_credential_names
+
+    @property
     def secret_variable_names(self) -> tuple[str, ...]:
         """Names for secret credential fields and lookup authentication inputs.
 

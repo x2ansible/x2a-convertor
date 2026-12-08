@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Self
 
 from src.exporters.migration_report import MigrationReport
+from src.exporters.models import AAPConfigSpec
 from src.exporters.services.ansible_project_layout import AnsibleProjectLayout
 from src.exporters.types import MoleculeStatus
 from src.types import (
@@ -36,6 +37,7 @@ class ExportState(BaseState, MigrationStateInterface):
     checklist: Checklist | None = field(default=None, kw_only=True)
     aap_discovery: AAPDiscoveryResult | None = field(default=None, kw_only=True)
     credential_config: CredentialConfig | None = field(default=None, kw_only=True)
+    aap_config_spec: AAPConfigSpec | None = field(default=None, kw_only=True)
     source_technology: Technology = field(default=Technology.CHEF, kw_only=True)
     review_report: str = field(default="", kw_only=True)
     molecule_status: MoleculeStatus = field(
