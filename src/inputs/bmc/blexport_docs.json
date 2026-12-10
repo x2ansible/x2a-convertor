@@ -1,0 +1,277 @@
+{
+  "object": {
+    "1": {
+      "id": 1,
+      "name": "NSHSCRIPT",
+      "short-description": "A Network Shell script stored in the depot.",
+      "description": "This is the script artifact, not the job that invokes it. In AutoLocate, O4015 is serialized as SDepotObject with this model type; inspect the associated NSH text to understand its behavior."
+    },
+    "28": {
+      "id": 28,
+      "name": "BLPACKAGE",
+      "short-description": "A deployable BladeLogic package.",
+      "description": "A BLPackage groups deployment items. Inspect its companion bldeploy.xml to distinguish packaged content, forward commands, and rollback commands; the package alone is not a deployment run."
+    },
+    "30": {
+      "id": 30,
+      "name": "DEPLOY_JOB",
+      "short-description": "A job configured to deploy content.",
+      "description": "Distinguish the deployment job from the package it uses. The job type does not identify which package, targets, schedule, or execution result applies."
+    },
+    "31": {
+      "id": 31,
+      "name": "AUDIT_JOB",
+      "short-description": "A job configured to compare system state.",
+      "description": "An audit evaluates differences against a comparison basis. Consult the job configuration for the objects and systems being compared, and the results for any differences actually found."
+    },
+    "32": {
+      "id": 32,
+      "name": "SNAPSHOT_JOB",
+      "short-description": "A job configured to capture system state.",
+      "description": "The job defines a capture operation; it is not the captured snapshot. Look for its configured scope and a separate run or result before reporting observed values."
+    },
+    "111": {
+      "id": 111,
+      "name": "NSH_SCRIPT_JOB",
+      "short-description": "A job that invokes a Network Shell script.",
+      "description": "Distinguish this job from the NSHSCRIPT depot object. AutoLocate contains an SNSHScriptJob (O3995); follow its references and parameter records rather than treating the script name as the job configuration."
+    },
+    "200": {
+      "id": 200,
+      "name": "BATCH_JOB",
+      "short-description": "A job that groups other jobs.",
+      "description": "Use the batch job's membership records to identify constituent jobs. The batch job type alone does not establish their order, schedule, or success."
+    },
+    "250": {
+      "id": 250,
+      "name": "TEMPLATE",
+      "short-description": "A component template definition.",
+      "description": "A template describes components rather than identifying a particular discovered component. Inspect its parts and rules to determine which content the template covers."
+    },
+    "251": {
+      "id": 251,
+      "name": "COMPONENT",
+      "short-description": "A component instance associated with a template.",
+      "description": "Use the component's own references to identify its template and target. Do not confuse this instance with the reusable template definition or with a discovery job."
+    },
+    "405": {
+      "id": 405,
+      "name": "COMPONENT_DISCOVERY_JOB",
+      "short-description": "A job for discovering components.",
+      "description": "Inspect the job's template and target bindings to determine the discovery scope. The presence of a discovery job definition does not establish that any component was found."
+    },
+    "1001": {
+      "id": 1001,
+      "name": "BL_ROLE",
+      "short-description": "A BladeLogic RBAC role.",
+      "description": "A role is an authorization principal used to group access rights. Its model type does not identify a specific role, prove a user's membership, or establish effective permissions."
+    },
+    "1007": {
+      "id": 1007,
+      "name": "BL_USER",
+      "short-description": "A BladeLogic user identity.",
+      "description": "This type identifies a user in the BladeLogic object model, not an operating-system account on a managed target. Resolve role membership separately when evaluating access."
+    },
+    "5003": {
+      "id": 5003,
+      "name": "STATIC_SERVER_GROUP",
+      "short-description": "A static group of managed servers.",
+      "description": "Use group membership evidence to determine which servers belong to the group. The group is distinct from an individual SERVER and from a group of jobs."
+    },
+    "5004": {
+      "id": 5004,
+      "name": "SERVER",
+      "short-description": "A managed server object.",
+      "description": "Represents a server in the BladeLogic inventory. The model type is shared by server objects; use a particular object's key or properties to identify the actual target."
+    },
+    "5005": {
+      "id": 5005,
+      "name": "JOB_GROUP",
+      "short-description": "A group used to organize jobs.",
+      "description": "Use it to interpret job containment or folder references. Organizing jobs in a group does not turn the group into a BATCH_JOB or establish an execution sequence."
+    },
+    "5100": {
+      "id": 5100,
+      "name": "PROPERTY",
+      "short-description": "A property definition.",
+      "description": "A property describes a named attribute. To interpret it, distinguish its propertyId, the type of its value, the owning class, and any separately stored instance value."
+    },
+    "5106": {
+      "id": 5106,
+      "name": "COMPLIANCE_JOB",
+      "short-description": "A job configured to evaluate compliance.",
+      "description": "Inspect the linked template and rules to determine the checks involved. A job definition is not a finding, and does not prove that remediation took place."
+    },
+    "5207": {
+      "id": 5207,
+      "name": "PP_ASSET_SELECTOR",
+      "short-description": "A selector that identifies assets for evaluation.",
+      "description": "In the checked-in OpenSSL export this model type occurs on an SAssetSelector record. Follow its references to determine the selection criteria rather than interpreting the selector as an inventory result."
+    },
+    "5302": {
+      "id": 5302,
+      "name": "NARY_CONDITION",
+      "short-description": "A condition composed of child conditions.",
+      "description": "This is a compound expression, not an individual test result. Inspect its operator and child-condition links before describing how the conditions are combined."
+    },
+    "5304": {
+      "id": 5304,
+      "name": "ASSET_ATTRIBUTE_CONDITION",
+      "short-description": "A condition involving an asset attribute.",
+      "description": "Follow the condition's references and operands to determine the attribute and test. The definition is not proof of the attribute's value on a target."
+    },
+    "5305": {
+      "id": 5305,
+      "name": "SELECTOR_CONDITION",
+      "short-description": "A condition involving a selector.",
+      "description": "Resolve the associated selector and surrounding condition tree to determine what is evaluated. The model type alone does not identify the selected assets."
+    },
+    "5313": {
+      "id": 5313,
+      "name": "PROPERTY_CONDITION",
+      "short-description": "A condition involving a property.",
+      "description": "Inspect the property reference, comparison, and operands to understand the rule. Do not mistake the comparison value for a measured property value."
+    },
+    "5317": {
+      "id": 5317,
+      "name": "ENUMERATED_DATA_TYPE",
+      "short-description": "A definition of an enumerated datatype.",
+      "description": "The object defines an enumeration. The enum's own dataTypeId and its elementDataTypeId have different roles; 5317 is the model type of the definition, not a member value."
+    },
+    "5318": {
+      "id": 5318,
+      "name": "PROPERTY_SET_CLASS",
+      "short-description": "A class that defines a set of properties.",
+      "description": "In ExtractZip-Unix a named SPropertySetClass and an SDataType share the class datatype ID. Use that same-export join to resolve the class name, not 5318 as a primitive datatype."
+    },
+    "5319": {
+      "id": 5319,
+      "name": "PROPERTY_SET_INSTANCE",
+      "short-description": "An instance of a property-set class.",
+      "description": "Distinguish the concrete instance from the reusable class definition. Inspect the instance's class reference and value mappings to identify which values belong to it."
+    },
+    "6000": {
+      "id": 6000,
+      "name": "PRIMITIVE_BL_VALUE",
+      "short-description": "A BladeLogic value represented by a primitive value record.",
+      "description": "The model type describes how the value is represented. Use the associated SPrimitiveBlValue and its dataTypeId to interpret the payload; 6000 does not mean string or integer."
+    },
+    "6002": {
+      "id": 6002,
+      "name": "ENUMERATED_BL_VALUE",
+      "short-description": "A value represented as a member of an enumeration.",
+      "description": "This is a value, not the enumeration definition. Resolve its datatype and associated enumerated-value records before assigning a human-readable member label."
+    },
+    "6005": {
+      "id": 6005,
+      "name": "SIMPLE_PROPERTY_REFERENCE_BL_VALUE",
+      "short-description": "A value obtained through a simple property reference.",
+      "description": "In FreeSpace_Windows, O32672 has this model type. Following the ordered property-reference records resolves argument 0 to TARGET.NAME; 6005 alone identifies neither the property nor its runtime value."
+    },
+    "6006": {
+      "id": 6006,
+      "name": "COMPLEX_PROPERTY_REFERENCE_BL_VALUE",
+      "short-description": "A value represented by a complex property reference.",
+      "description": "Interpret the linked reference structure in the same export rather than reading the type ID as a literal value. Keep unresolved references explicit when the export lacks their targets."
+    },
+    "6007": {
+      "id": 6007,
+      "name": "NULL_BL_VALUE",
+      "short-description": "A BladeLogic value represented as null.",
+      "description": "Null is a distinct representation. Do not translate it automatically into an empty string, zero, a missing XML field, or a failed retrieval."
+    },
+    "6010": {
+      "id": 6010,
+      "name": "ENCRYPTED_STRING_BL_VALUE",
+      "short-description": "A string value represented in encrypted form.",
+      "description": "Treat the payload as sensitive. Report the representation if relevant, but do not expose the stored value or infer its plaintext from the model type."
+    }
+  },
+  "operator": {
+    "1": {
+      "id": 1,
+      "name": "equals",
+      "short-description": "Equality test on a property in the Unix applicability example.",
+      "synthetic-example": "A property leaf compares OS with Linux; its linked package descriptor says property_equals → report an equality test, not that the target runs Linux.",
+      "status": "corroborated",
+      "context": {
+        "class": "SCondition",
+        "objectTypeId": 5313
+      },
+      "evidence": [
+        "examples/fbreton-bladelogic/stacks/Tomcat7/BlPackages/CreateInstance-Linux/blexport.xml#O4275.operatorId",
+        "examples/fbreton-bladelogic/stacks/Tomcat7/BlPackages/CreateInstance-Linux/blexport.xml#O4272.name",
+        "examples/fbreton-bladelogic/stacks/Tomcat7/BlPackages/CreateInstance-Linux/files/blpackages/3ee9ab03-ae83-4df8-a07a-93383819f0d0/bldeploy.xml#L6-L15"
+      ],
+      "description": "In CreateInstance-Linux, the Unix condition has four property-condition children. Its companion package XML spells out four property_equals comparisons against TARGET.OS. This supports equality for those leaves, not a universal dictionary of operators."
+    },
+    "2": {
+      "id": 2,
+      "name": null,
+      "short-description": "Property comparison; exact operator unresolved.",
+      "synthetic-example": "A property leaf is named Supported OS, but no comparator text is exported → report a property condition; do not guess equals or contains from its name.",
+      "status": "unresolved",
+      "context": {
+        "class": "SCondition",
+        "objectTypeId": 5313
+      },
+      "evidence": [
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1800.operatorId",
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1799.name"
+      ],
+      "description": "The OpenSSL export uses this ID in property conditions linked to applicability records named All OS. That label names the condition, not its comparator. Do not translate 2 to equals, not equals, or contains without additional evidence."
+    },
+    "4": {
+      "id": 4,
+      "name": "AND",
+      "short-description": "Combines the children of the OpenSSL compliance rule with AND.",
+      "synthetic-example": "A parent links to conditions A and B; the rule for that parent reads A AND B → both predicates are required, but neither result is known.",
+      "status": "corroborated",
+      "context": {
+        "class": "SCondition",
+        "objectTypeId": 5302
+      },
+      "evidence": [
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1952.operatorId",
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1951.ruleString"
+      ],
+      "description": "The rule and root condition share conditionId 2101268952. The ruleString explicitly joins four terms with AND, and the root links to four subcondition records. This is a logical join, not a comparison on an individual version string."
+    },
+    "5": {
+      "id": 5,
+      "name": "OR",
+      "short-description": "Likely joins alternative operating-system tests in Unix applicability conditions.",
+      "synthetic-example": "Two child tests compare OS with Linux and AIX; no expression names the join → OR is plausible, not confirmed. Report the alternatives and flag the join for verification.",
+      "status": "inferred",
+      "context": {
+        "class": "SCondition",
+        "objectTypeId": 5302
+      },
+      "evidence": [
+        "examples/fbreton-bladelogic/stacks/Tomcat7/BlPackages/CreateInstance-Linux/blexport.xml#O4273.operatorId",
+        "examples/fbreton-bladelogic/stacks/Tomcat7/BlPackages/CreateInstance-Linux/blexport.xml#O4272.name",
+        "examples/fbreton-bladelogic/stacks/Tomcat7/BlPackages/CreateInstance-Linux/files/blpackages/3ee9ab03-ae83-4df8-a07a-93383819f0d0/bldeploy.xml#L6-L15"
+      ],
+      "description": "The Unix group contains equality tests for Linux, Solaris, AIX and HP-UX on the same OS property. This suggests any-of semantics. The companion XML groups the alternatives without spelling out OR; treat the name as an inference, not a verified mapping."
+    },
+    "108": {
+      "id": 108,
+      "name": "does not contain",
+      "short-description": "Tests an asset attribute for absence of a substring in the OpenSSL rule.",
+      "synthetic-example": "A leaf compares a version attribute with beta; its linked rule says version does not contain beta → describe a substring exclusion, not the observed version.",
+      "status": "corroborated",
+      "context": {
+        "class": "SCondition",
+        "objectTypeId": 5304
+      },
+      "evidence": [
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1959.operatorId",
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1971.operatorId",
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1983.operatorId",
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1995.operatorId",
+        "examples/community-examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template/openssl-CVE-2015-1793-dc/blexport.xml#O1951.ruleString"
+      ],
+      "description": "Four asset-attribute condition nodes use 108. The linked ruleString describes all four predicates as does not contain, with a different version literal for each. This is a string comparison, not the AND that joins the four predicates."
+    }
+  }
+}

@@ -28,7 +28,7 @@ class ModuleSelection(BaseModel):
     )
     technology: Technology = Field(
         default=Technology.CHEF,
-        description='Source technology of the module: "Chef", "Puppet", "PowerShell", or "Ansible"',
+        description="Source technology of the module: use its exact Technology enum value",
     )
 
 

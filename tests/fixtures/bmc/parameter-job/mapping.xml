@@ -1,0 +1,6 @@
+<mapping>
+  <grouped_object_mapping>
+    <source_object><object_type>NSH_SCRIPT_JOB</object_type><object_name>Inventory report</object_name><group_id>20</group_id></source_object>
+    <containing_group>/Operations/Reports</containing_group>
+  </grouped_object_mapping>
+</mapping>

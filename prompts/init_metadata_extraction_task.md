@@ -33,6 +33,6 @@ Extract the following for each module:
 1. **name**: The module or cookbook name (string)
 2. **path**: Relative path to the module directory (string)
 3. **description**: Brief description of what this module does, 1-2 sentences maximum (string)
-4. **technology**: Source technology - must be exactly one of: "Chef", "Puppet", "Salt", "PowerShell", or "Ansible" (enum value)
+4. **technology**: Source technology - must be exactly one of: "Chef", "Puppet", "Salt", "PowerShell", "BladeLogic", or "Ansible" (enum value)
 
 Focus on distinct modules/cookbooks/roles only. Do not extract individual recipes, templates, or infrastructure files.

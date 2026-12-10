@@ -22,7 +22,7 @@ class ModuleMetadata(BaseModel):
     )
     technology: Technology = Field(
         default=Technology.CHEF,
-        description='Source technology - must be exactly one of: "Chef", "Puppet", "PowerShell", or "Ansible"',
+        description="Source technology - use its exact Technology enum value",
     )
 
 
