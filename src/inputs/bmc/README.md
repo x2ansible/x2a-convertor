@@ -2,13 +2,13 @@
 
 This package turns **one extracted BladeLogic export** into a migration plan. This document describes it as a graph: the entities in an export, the facts each entity can establish, and how the code and agents connect them.
 
-The input is one export directory with a `blexport.xml` (a job) or a standalone `bldeploy.xml` (a package, not a job). A directory containing multiple exports is not one module. `Technology.BMC` ("BladeLogic") is registered to `BMCSubagent` in `src/utils/technology_registry.py`, so the regular analyze step runs this graph.
+The input is one export directory with a `blexport.xml`. Package descriptors (`bldeploy.xml`) are read only when bundled inside that export; a standalone `bldeploy.xml` (a package export without `blexport.xml`) is not supported yet and is rejected with a clear error. A directory containing multiple exports is not one module. `Technology.BMC` ("BladeLogic") is registered to `BMCSubagent` in `src/utils/technology_registry.py`, so the regular analyze step runs this graph.
 
 ## 1. Export domain graph
 
 ```mermaid
 graph LR
-    Manifest[blexport.xml / bldeploy.xml] -->|source_key| Entry[Entry job or package]
+    Manifest[blexport.xml] -->|source_key| Entry[Entry job or depot object]
     Entry -->|membership + sequence| Child[Batch child job]
     Child -->|jobId + jobVersionId| Entry
     Entry -->|versioned binding| Depot[Depot script]
@@ -23,7 +23,7 @@ graph LR
 
 | Entity | Identified by | Establishes | Does not establish |
 | --- | --- | --- | --- |
-| Manifest | `blexport.xml` or `bldeploy.xml` | The object inventory and the entry (`source_key`) | Anything outside this export |
+| Manifest | `blexport.xml` | The object inventory and the entry (`source_key`) | Anything outside this export |
 | Object record | Object ID (`O...`), class, `objectTypeId` | An instance and its fields | A field listed under "other fields" has an undisclosed value |
 | Stored link | `R...` (relationship declaration) : `O...` (target instance) | A reference to a target instance | A declaration alone is not a binding |
 | Versioned key | `{prefix}Id` + `{prefix}VersionId` | A join to one version of an object | A key with a missing part never joins |
@@ -149,13 +149,13 @@ graph TD
 | Module | Responsibility |
 | --- | --- |
 | `consts.py` | Export vocabulary as `StrEnum`s: `ExportFile`, `ObjectClass`, `KeyPrefix`, `ExportField`, `FieldValue`, `SourceKeyFamily`, `MappingElement`. Every module uses these instead of literal names. |
-| `export.py` | `BladeLogicExport`: load `blexport.xml` / `bldeploy.xml` (defusedxml), artifacts and mapping. Data only; joins and views are built on first use. |
+| `export.py` | `BladeLogicExport`: load `blexport.xml` (defusedxml), artifacts, bundled package descriptors and mapping. Data only; joins and views are built on first use. |
 | `objects.py` | `ExportObject` and its redaction policy (`describe()`). |
 | `keys.py` | `VersionKey` (`{prefix}Id` + `{prefix}VersionId`) and `SourceKey`. A missing part never joins. |
 | `index.py` | `ObjectIndex`: lookups by ID, class, versioned owner and incoming link, built once. Joins ignore deleted records. |
 | `graph.py` | `ExecutionGraph`, `Membership`, `DepotBinding`, `FileLocation`: entry, batch memberships, job/depot bindings, file locations, referenced scripts. |
 | `templates.py` | `TemplateCatalog`, `TemplateContent`, `RuleMember`: for each template bound to a job, its extended object commands, parts (asset paths) and compliance rules in group sequence, for the inventory and the `## Template Content` plan section. Template-bound jobs run no depot script. |
-| `jobs.py` | `JobTree`, `JobNode`, `JobFacts`: nested batch membership from the entry in sequence order (cycle-safe, detached batch trees listed separately), each job's script depot, template and job option IDs (never values), each job's path from the entry, and the `## Job Tree` plan section. |
+| `jobs.py` | `JobTree`, `JobNode`, `JobFacts`: nested batch membership from the entry in sequence order (cycle-safe, detached batch trees listed separately), each job's depot object (with its `objectTypeId` type name), template and job option IDs (never values), each job's path from the entry, and the `## Job Tree` plan section. |
 | `parameters.py` | `ScriptParameters`: definitions, job script inputs, job and depot options, resolved once. |
 | `mapping.py` | `ImportMapping`, `MappingRow`: parse and query `mapping.xml`. |
 | `inventory.py` | `ExportInventory`: redacted text views for prompts and `inspect_export`. |

@@ -32,9 +32,11 @@ class TestRenderPlan:
         self, tmp_path, narrative
     ):
         source_dir = tmp_path / "app: #1"
-        source_dir.mkdir()
-        path = source_dir / "bldeploy.xml"
-        path.write_text('<BLPACKAGE><DIR Action="Add" Path="/app"/></BLPACKAGE>')
+        descriptor = source_dir / "files/pkg/bldeploy.xml"
+        descriptor.parent.mkdir(parents=True)
+        descriptor.write_text('<BLPACKAGE><DIR Action="Add" Path="/app"/></BLPACKAGE>')
+        path = source_dir / "blexport.xml"
+        path.write_text("<model_object_graph/>")
         export = BladeLogicExport.from_path(path)
         state = BMCState(
             path=str(path),

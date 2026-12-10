@@ -4,39 +4,138 @@ import pytest
 
 from src.inputs.bmc.export import BladeLogicExport, ExportObject
 
-OPENSSL = (
-    Path(__file__).parents[3]
-    / "examples/openssl-CVE-2015-1793-dc-8.5.01.260_jobs_and_template"
-    / "openssl-CVE-2015-1793-dc"
-)
+
+@pytest.fixture
+def export() -> BladeLogicExport:
+    rule_text = '"Extended Object Entry:openssl version//*"\n' + "\n".join(
+        f'check {i} does not contain "1.0.' for i in range(4)
+    )
+    objects = [
+        ExportObject(
+            "J1",
+            "SNSHScriptJob",
+            {"jobId": "2", "jobVersionId": "1", "name": "openssl"},
+            [],
+        ),
+        ExportObject(
+            "T1",
+            "STemplate",
+            {
+                "templateId": "1",
+                "templateVersionId": "1",
+                "crGroupId": "5",
+                "crGroupVersionId": "1",
+                "name": "openssl-CVE-2015-1793",
+                "description": "https://example.invalid/openssl-CVE-2015-1793",
+            },
+            [],
+        ),
+        ExportObject(
+            "J2",
+            "SNSHScriptJob",
+            {"jobId": "3", "jobVersionId": "1", "name": "openssl-check"},
+            [],
+        ),
+        ExportObject(
+            "JT1",
+            "SJobTemplate",
+            {
+                "jobId": "2",
+                "jobVersionId": "1",
+                "templateId": "1",
+                "templateVersionId": "1",
+            },
+            [],
+        ),
+        ExportObject(
+            "JT2",
+            "SJobTemplate",
+            {
+                "jobId": "3",
+                "jobVersionId": "1",
+                "templateId": "1",
+                "templateVersionId": "1",
+            },
+            [],
+        ),
+        ExportObject(
+            "O1944",
+            "SExtendedObjectClass",
+            {
+                "templateId": "1",
+                "templateVersionId": "1",
+                "name": "openssl version",
+                "execScript": "openssl version",
+                "remoteExecute": "true",
+                "osId": "3",
+            },
+            [],
+        ),
+        ExportObject(
+            "O1931",
+            "STemplatePart",
+            {
+                "templateId": "1",
+                "templateVersionId": "1",
+                "templatePartId": "1",
+                "assetPath": "openssl version",
+                "recurse": "true",
+            },
+            [],
+        ),
+        ExportObject(
+            "O1950",
+            "SComplianceRuleGroupRule",
+            {
+                "crGroupId": "5",
+                "crGroupVersionId": "1",
+                "complianceRuleId": "7",
+                "complianceRuleVersionId": "1",
+                "sequenceId": "0",
+            },
+            [],
+        ),
+        ExportObject(
+            "O1951",
+            "SComplianceRule",
+            {
+                "complianceRuleId": "7",
+                "complianceRuleVersionId": "1",
+                "name": "cve-2015-1793",
+                "commentedOut": "false",
+                "autoRepair": "false",
+                "ruleString": rule_text,
+            },
+            [],
+        ),
+    ]
+    return BladeLogicExport(Path("blexport.xml"), "", objects, [])
 
 
 class TestTemplateCatalog:
-    @pytest.fixture
-    def export(self) -> BladeLogicExport:
-        return BladeLogicExport.from_path(OPENSSL)
-
     def test_shared_template_is_listed_once_with_command_part_and_rule(self, export):
         (content,) = export.graph.template_content.templates
-        assert content.template.oid == "O1783"
+        assert content.template.oid == "T1"
         lines = content.format_lines()
-        assert lines[0].startswith("- Template openssl-CVE-2015-1793 (O1783): https://")
-        assert (
-            "  - extended object openssl version (O1944): command `openssl version` "
-            "(remoteExecute=true, osId=3)" in lines
+        assert lines[0].startswith("- Template openssl-CVE-2015-1793 (T1): https://")
+        assert any(
+            "extended object openssl version (O1944): command `openssl version` (remoteExecute=true, osId=3)"
+            in line
+            for line in lines
+        )
+        assert any(
+            "part 1 (O1931): asset path `openssl version` (recurse=true)" in line
+            for line in lines
         )
         assert (
-            "  - part 1 (O1931): asset path `openssl version` (recurse=true)" in lines
-        )
-        assert (
-            "  - rule 0: cve-2015-1793 (O1951 via O1950; "
-            "commentedOut=false, autoRepair=false)" in lines
+            "rule 0: cve-2015-1793 (O1951 via O1950; commentedOut=false, autoRepair=false)"
+            in lines[3]
         )
         assert sum('does not contain "1.0.' in line for line in lines) == 4
 
     def test_plan_section_fences_rule_strings(self, export):
         section = export.graph.template_content.format_section()
-        assert "### Template openssl-CVE-2015-1793 (O1783)" in section
+        assert "### Template openssl-CVE-2015-1793 (T1)" in section
         assert '```text\n"Extended Object Entry:openssl version//*"' in section
         assert "a missing depot binding is not a missing script" in section
 
@@ -75,12 +174,7 @@ class TestTemplateCatalog:
                 [],
             ),
         ]
-        export = BladeLogicExport(
-            Path("blexport.xml"),
-            "DBKey:SJobKeyImpl:2-1",
-            records,
-            [],
-        )
+        export = BladeLogicExport(Path("blexport.xml"), "", records, [])
         lines = export.graph.template_content.format_lines()
         assert lines[1] == "  - rule 2: first (R8 via G2)"
         assert lines[2].endswith("... (+500 chars)")

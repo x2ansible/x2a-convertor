@@ -5,6 +5,7 @@ from typing import ClassVar, Self
 from xml.etree.ElementTree import Element
 
 from src.inputs.bmc.consts import ExportField, FieldValue, ObjectClass
+from src.inputs.bmc.doc_tool import BLExportDocTool
 from src.inputs.bmc.keys import VersionKey
 
 
@@ -105,6 +106,20 @@ class ExportObject:
             (ref, target)
             for ref, _, target in (link.partition(":") for link in self.links)
         ]
+
+    def object_type(self) -> str:
+        """Catalog name of `objectTypeId` (e.g. NSHSCRIPT, BLPACKAGE), or empty."""
+        return BLExportDocTool.object_type_name(
+            self.fields.get(ExportField.OBJECT_TYPE_ID, "")
+        )
+
+    def object_type_label(self) -> str:
+        """The catalog type name, else the raw `objectTypeId`, else that none is recorded."""
+        if name := self.object_type():
+            return name
+        if type_id := self.fields.get(ExportField.OBJECT_TYPE_ID):
+            return f"objectTypeId {type_id}"
+        return "type not recorded"
 
     def label(self) -> str:
         return f"{self.kind} {self.fields.get(ExportField.NAME, '')} ({self.oid})"

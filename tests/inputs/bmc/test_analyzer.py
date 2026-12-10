@@ -70,11 +70,13 @@ class TestBMCWorkflow:
             BMCSubagent(model=FakeListChatModel(responses=[])).invoke(str(tmp_path), "")
 
     def test_load_rejects_entities_in_package_descriptors(self, tmp_path):
-        descriptor = tmp_path / "bldeploy.xml"
+        descriptor = tmp_path / "files/pkg/bldeploy.xml"
+        descriptor.parent.mkdir(parents=True)
         descriptor.write_text(
             f'{ENTITY}<BLPACKAGE><DIR Action="Add" Path="&v;"/></BLPACKAGE>'
         )
-        export = BladeLogicExport.from_path(descriptor)
+        (tmp_path / "blexport.xml").write_text("<model_object_graph/>")
+        export = BladeLogicExport.from_path(tmp_path)
         assert "descriptor unreadable" in export.packages[0]
         assert "private" not in export.format_summary()
 

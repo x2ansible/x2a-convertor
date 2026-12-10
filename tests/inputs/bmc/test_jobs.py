@@ -50,7 +50,9 @@ class TestJobTree:
                 objects.append(self.member(batch, job_id, seq))
         depot = {"depotObjectId": "7", "depotObjectVersionId": "2"}
         rhel8 = {"jobId": "23", "jobVersionId": "1"}
-        objects.append(ExportObject("D7", "SDepotObject", depot, []))
+        objects.append(
+            ExportObject("D7", "SDepotObject", depot | {"objectTypeId": "1"}, [])
+        )
         objects.append(ExportObject("JD", "SJobDepotObject", rhel8 | depot, []))
         objects.append(
             ExportObject(
@@ -81,7 +83,7 @@ class TestJobTree:
         assert "  - SBatchJob Suse (B3) — step 2 via M3" in lines
         assert (
             "    - SNSHScriptJob RHEL8 (J23) — step 3 via M23; "
-            "script depot 7 v2 (D7) via JD; job options 400 (V)" in lines
+            "depot object 7 v2 (D7, NSHSCRIPT) via JD; job options 400 (V)" in lines
         )
         assert (
             "    - SNSHScriptJob SLES12 (J31) — step 1 via M31; "
@@ -90,6 +92,35 @@ class TestJobTree:
         assert lines[-1] == "    - SNSHScriptJob SLES13 (J32) — step 2 via M32"
         assert not any("`x`" in line or "= x" in line for line in lines)
         assert len(lines) == 9
+
+    @pytest.mark.parametrize(
+        ("type_field", "label"),
+        [
+            ({"objectTypeId": "28"}, "BLPACKAGE"),
+            ({"objectTypeId": "99999"}, "objectTypeId 99999"),
+            ({}, "type not recorded"),
+        ],
+    )
+    def test_depot_binding_names_the_depot_object_type(self, type_field, label):
+        base = self.records()
+        depot = {"depotObjectId": "8", "depotObjectVersionId": "1"}
+        rhel9 = {"jobId": "24", "jobVersionId": "1"}
+        export = BladeLogicExport(
+            base.path,
+            base.source_key,
+            [
+                *base.objects,
+                ExportObject("D8", "SDepotObject", depot | type_field, []),
+                ExportObject("JD8", "SJobDepotObject", rhel9 | depot, []),
+            ],
+            [],
+        )
+        lines = export.graph.job_tree.format_lines()
+        assert (
+            f"    - SNSHScriptJob RHEL9 (J24) — step 4 via M24; "
+            f"depot object 8 v1 (D8, {label}) via JD8" in lines
+        )
+        assert not any("script depot" in line for line in lines)
 
     def test_position_names_every_ancestor_up_to_the_entry(self):
         tree = self.records().graph.job_tree

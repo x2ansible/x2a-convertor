@@ -51,8 +51,8 @@ class BladeLogicExport:
 
     @classmethod
     def from_path(cls, path: Path) -> Self:
-        if cls.is_package_descriptor(path) and path.is_file() and not path.is_symlink():
-            return cls.from_package(path)
+        # TODO: support standalone bldeploy.xml packages (no blexport.xml). Only
+        # package descriptors bundled inside a blexport.xml export are read today.
         xml = cls.locate(path)
         root = parse(xml).getroot()
         if root is None or root.tag.split("}")[-1] != "model_object_graph":
@@ -80,18 +80,15 @@ class BladeLogicExport:
         )
 
     @classmethod
-    def from_package(cls, path: Path) -> Self:
-        descriptor = Path(path.name)
-        return cls(
-            path,
-            "not available (standalone package descriptor)",
-            [],
-            [descriptor],
-            packages=[cls.package_summary(path.parent, descriptor)],
-        )
-
-    @staticmethod
-    def locate(path: Path) -> Path:
+    def locate(cls, path: Path) -> Path:
+        if cls.is_package_descriptor(path) or any(
+            (path / name).is_file() and not (path / ExportFile.MANIFEST).exists()
+            for name in cls.PACKAGE_DESCRIPTORS
+        ):
+            raise ValueError(
+                f"Standalone package descriptors are not supported yet: {path}; "
+                f"select an extracted export folder with {ExportFile.MANIFEST}"
+            )
         if (
             path.is_file()
             and path.name == ExportFile.MANIFEST

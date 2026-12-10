@@ -62,7 +62,7 @@ class JobNode:
 
 @dataclass(frozen=True)
 class JobFacts:
-    """What each job is configured with: script depot, template and job options.
+    """What each job is configured with: depot object (and its type), template and job options.
 
     Option values are never included; this text reaches model prompts.
     """
@@ -74,8 +74,8 @@ class JobFacts:
         facts: dict[str, list[str]] = defaultdict(list)
         for b in graph.depot_bindings:
             facts[b.job.oid].append(
-                f"script depot {cls._version(b.depot, KeyPrefix.DEPOT_OBJECT)} "
-                f"({b.depot.oid}) via {b.link.oid}"
+                f"depot object {cls._version(b.depot, KeyPrefix.DEPOT_OBJECT)} "
+                f"({b.depot.oid}, {b.depot.object_type_label()}) via {b.link.oid}"
             )
         for t in graph.template_bindings:
             name = t.template.fields.get(ExportField.NAME, "")

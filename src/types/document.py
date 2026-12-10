@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Self
 
 __all__ = ["DocumentFile"]
 
@@ -12,7 +13,7 @@ class DocumentFile:
     content: str
 
     @classmethod
-    def from_path(cls, file_path: str | Path) -> "DocumentFile":
+    def from_path(cls, file_path: str | Path) -> Self:
         """Create DocumentFile from a file path by reading its content"""
         path_obj = Path(file_path)
         if not path_obj.exists():

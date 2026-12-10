@@ -70,4 +70,3 @@ class TestBlueprint:
         assert (
             "V499 SJobNshParameterValue" in detail and "not-for-the-model" not in detail
         )
-

@@ -6,7 +6,6 @@ from langchain_core.tools.base import ArgsSchema
 from pydantic import BaseModel, Field
 
 from src.inputs.bmc.consts import ExportField
-from src.inputs.bmc.doc_tool import BLExportDocTool
 from src.inputs.bmc.evidence import BlueprintEvidence
 from src.inputs.bmc.export import BladeLogicExport
 from tools.base_tool import X2ATool
@@ -41,9 +40,7 @@ class InspectMappingTool(X2ATool):
             return self.export.mapping.lookup(query, offset)
         fields = obj.fields
         name = fields.get(ExportField.NAME, "")
-        source_type = BLExportDocTool.object_type_name(
-            fields.get(ExportField.OBJECT_TYPE_ID, "")
-        )
+        source_type = obj.object_type()
         group = fields.get(ExportField.GROUP_ID, "")
         rows = self.export.mapping.placements(name, source_type, group, offset)
         return (
