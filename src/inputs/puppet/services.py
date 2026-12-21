@@ -124,7 +124,12 @@ class CustomTypeAnalysisService(InputAgent[FileAnalysisState]):
         if not file_path.exists():
             logger.warning(f"Custom type file not found: {file_path.relative_to_cwd()}")
             return state.update(
-                result=CustomTypeAnalysis(component_type="unknown", name="unknown")
+                result=CustomTypeAnalysis(
+                    component_type="unknown",
+                    name="unknown",
+                    conversion_outcome="not_convertible",
+                    flag_reason="analysis failed - file content not available",
+                )
             )
 
         file_content = file_path.read_text()
@@ -148,7 +153,12 @@ class CustomTypeAnalysisService(InputAgent[FileAnalysisState]):
                 f"Failed to analyze custom type {file_path.relative_to_cwd()}: {e}"
             )
             return state.update(
-                result=CustomTypeAnalysis(component_type="unknown", name=file_path.stem)
+                result=CustomTypeAnalysis(
+                    component_type="unknown",
+                    name=file_path.stem,
+                    conversion_outcome="not_convertible",
+                    flag_reason="analysis failed - file content not available",
+                )
             )
 
 

@@ -8,6 +8,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from src.types.conversion import ConversionDecision
+
 # ============================================================================
 # Dependency Models
 # ============================================================================
@@ -271,6 +273,14 @@ class ManifestExecutionAnalysis(BaseModel):
         default_factory=list,
         description="Facter fact variables referenced in the manifest (e.g., '$::osfamily', '$facts[os][family]')",
     )
+    type_references: list[str] = Field(
+        default_factory=list,
+        description="Custom type resource declarations in the manifest (e.g., \"mydeploy1 { 'myapp': ensure => present, url => 'http://example.com', file => '/opt/myapp/result.json' }\")",
+    )
+    function_references: list[str] = Field(
+        default_factory=list,
+        description="Custom function calls in the manifest (e.g., \"$health_check = profile_haproxy::myfunction1('http://example.com')\")",
+    )
 
 
 # ============================================================================
@@ -412,11 +422,11 @@ class PuppetTemplateAnalysis(BaseModel):
 # ============================================================================
 
 
-class CustomTypeAnalysis(BaseModel):
+class CustomTypeAnalysis(ConversionDecision):
     """Analysis of a Puppet custom type, provider, fact, or function.
 
-    Captures the component's interface and suggests the corresponding
-    Ansible mechanism (built-in module, custom module, or plugin).
+    Captures the component's interface and the decision on how to convert
+    it (existing Ansible modules or flagged as not convertible).
     """
 
     component_type: str = Field(
