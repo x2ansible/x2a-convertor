@@ -9,6 +9,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Discriminator, Field, Tag
 
+from src.types.conversion import ConversionDecision
+
 # ============================================================================
 # Execution Item Models
 # ============================================================================
@@ -167,7 +169,7 @@ class ProviderAnalysisOutput(BaseModel):
     )
 
 
-class CustomCodeAnalysis(BaseModel):
+class CustomCodeAnalysis(ConversionDecision):
     """Analysis of a Chef custom resource (resources/) or library file (libraries/).
 
     Captures the component's interface and the decision on how to convert
@@ -192,32 +194,6 @@ class CustomCodeAnalysis(BaseModel):
         default_factory=list,
         description="Method definitions provided by a library, with keys 'name', 'parameters', and 'description'",
     )
-    conversion_outcome: Literal["existing_modules", "not_convertible"] = Field(
-        default="existing_modules",
-        description=(
-            "Conversion decision for this component: "
-            "'existing_modules' when existing Ansible modules (single, combined, or command-wrapping a CLI) reproduce the behavior; "
-            "'not_convertible' when the behavior depends on things not visible in the source"
-        ),
-    )
-    flag_reason: str | None = Field(
-        default=None,
-        description=(
-            "Required when conversion_outcome is 'not_convertible': what the conversion depends on that is not "
-            "visible in the source, for the automation developer"
-        ),
-    )
-
-    def format_conversion_decision(self) -> str:
-        """Render the conversion decision for inclusion in the migration plan."""
-        if self.conversion_outcome == "not_convertible":
-            lines = [
-                "  Conversion: NOT SAFELY CONVERTIBLE — flagged for developer review"
-            ]
-            if self.flag_reason:
-                lines.append(f"  Reason: {self.flag_reason}")
-            return "\n".join(lines)
-        return "  Conversion: existing Ansible modules"
 
     @classmethod
     def unanalyzed(cls, file_path: str) -> "CustomCodeAnalysis":
@@ -227,6 +203,8 @@ class CustomCodeAnalysis(BaseModel):
             component_type=component_type,
             name=Path(file_path).stem,
             description="Analysis failed - file content not available",
+            conversion_outcome="not_convertible",
+            flag_reason="analysis failed - file content not available",
         )
 
 

@@ -418,3 +418,39 @@ class TestCredentialModels:
         )
         assert result.analysis.total_detected == 0
         assert result.analysis.credentials == []
+
+
+class TestCustomTypeAnalysisConversionDecision:
+    def test_existing_modules_default(self):
+        analysis = CustomTypeAnalysis(component_type="type", name="mydeploy1")
+        assert analysis.conversion_outcome == "existing_modules"
+        assert analysis.format_conversion_decision() == (
+            "  Conversion: existing Ansible modules"
+        )
+
+    def test_not_convertible_with_reason(self):
+        analysis = CustomTypeAnalysis(
+            component_type="provider",
+            name="myprovider",
+            conversion_outcome="not_convertible",
+            flag_reason="internal gem without source code",
+        )
+        decision = analysis.format_conversion_decision()
+        assert "NOT SAFELY CONVERTIBLE" in decision
+        assert "internal gem without source code" in decision
+
+    def test_not_convertible_without_reason(self):
+        analysis = CustomTypeAnalysis(
+            component_type="fact",
+            name="myfact",
+            conversion_outcome="not_convertible",
+        )
+        decision = analysis.format_conversion_decision()
+        assert "NOT SAFELY CONVERTIBLE" in decision
+        assert "Reason" not in decision
+
+    def test_uses_shared_decision_model(self):
+        from src.types.conversion import ConversionDecision
+
+        analysis = CustomTypeAnalysis(component_type="type", name="mytype")
+        assert isinstance(analysis, ConversionDecision)

@@ -101,3 +101,37 @@ class TestCredentialDetectionService:
         assert isinstance(result, CredentialAnalysis)
         assert result.total_detected == 0
         assert result.credentials == []
+
+
+class TestCustomTypeAnalysisServiceFallbacks:
+    """Fallback analyses must be flagged, not silently convertible."""
+
+    def test_missing_file_flags_not_convertible(self, tmp_path):
+        service = CustomTypeAnalysisService(model=None)
+        state = _make_file_state(str(tmp_path / "nonexistent.rb"))
+        result = service(state).result
+        assert result.conversion_outcome == "not_convertible"
+        assert result.flag_reason
+
+    def test_analysis_failure_flags_not_convertible(self, tmp_path):
+        service = CustomTypeAnalysisService(model=None)
+        rb_file = tmp_path / "mytype.rb"
+        rb_file.write_text("Puppet::Type.newtype(:mytype) do end")
+        state = _make_file_state(str(rb_file))
+
+        def raise_error(*args, **kwargs):
+            raise RuntimeError("llm unavailable")
+
+        service.invoke_structured = raise_error
+        result = service(state).result
+        assert result.conversion_outcome == "not_convertible"
+        assert result.flag_reason
+
+    def test_success_returns_analysis(self, tmp_path):
+        service = CustomTypeAnalysisService(model=None)
+        rb_file = tmp_path / "mytype.rb"
+        rb_file.write_text("Puppet::Type.newtype(:mytype) do end")
+        state = _make_file_state(str(rb_file))
+        expected = CustomTypeAnalysis(component_type="type", name="mytype")
+        service.invoke_structured = lambda *args, **kwargs: expected
+        assert service(state).result is expected

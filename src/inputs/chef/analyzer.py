@@ -309,22 +309,7 @@ class ChefSubagent:
 
         # STEP 3: Analyze custom code (resources/ and libraries/)
         slog.info("Step 3: Analyzing custom resources and libraries")
-        custom_code = []
-        for pattern, file_type in [
-            ("**/resources/*.rb", "custom resource"),
-            ("**/libraries/*.rb", "library"),
-        ]:
-            custom_code.extend(
-                self._analyze_files_by_pattern(
-                    paths=state.all_paths,
-                    pattern=pattern,
-                    file_type=file_type,
-                    analysis_service=self._custom_code_service,
-                    result_class=CustomCodeAnalysisResult,
-                    slog=slog,
-                    telemetry=state.telemetry,
-                )
-            )
+        custom_code = self._analyze_custom_code(state, slog)
 
         structured_analysis = StructuredAnalysis(
             recipes=recipes,
@@ -398,6 +383,31 @@ class ChefSubagent:
             data_bags,
             key=lambda item: (item.data_bag, item.item_id, item.file_path),
         )
+
+    def _analyze_custom_code(self, state: ChefState, slog) -> list:
+        """Analyze custom resources (resources/) and libraries (libraries/).
+
+        Scans only the selected cookbook: dependency cookbooks are fetched
+        for name resolution, not for migration, so analyzing their custom
+        code would only spend LLM calls.
+        """
+        custom_code: list = []
+        for pattern, file_type in [
+            ("**/resources/*.rb", "custom resource"),
+            ("**/libraries/*.rb", "library"),
+        ]:
+            custom_code.extend(
+                self._analyze_files_by_pattern(
+                    paths=[Path(state.path)],
+                    pattern=pattern,
+                    file_type=file_type,
+                    analysis_service=self._custom_code_service,
+                    result_class=CustomCodeAnalysisResult,
+                    slog=slog,
+                    telemetry=state.telemetry,
+                )
+            )
+        return custom_code
 
     def _build_execution_tree_summary(
         self,

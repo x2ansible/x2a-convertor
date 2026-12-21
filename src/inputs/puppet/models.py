@@ -8,6 +8,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from src.types.conversion import ConversionDecision
+
 # ============================================================================
 # Dependency Models
 # ============================================================================
@@ -420,7 +422,7 @@ class PuppetTemplateAnalysis(BaseModel):
 # ============================================================================
 
 
-class CustomTypeAnalysis(BaseModel):
+class CustomTypeAnalysis(ConversionDecision):
     """Analysis of a Puppet custom type, provider, fact, or function.
 
     Captures the component's interface and the decision on how to convert
@@ -437,36 +439,10 @@ class CustomTypeAnalysis(BaseModel):
         default_factory=list,
         description="Parameter definitions with keys 'name', 'type', and optionally 'default' and 'description'",
     )
-    conversion_outcome: Literal["existing_modules", "not_convertible"] = Field(
-        default="existing_modules",
-        description=(
-            "Conversion decision for this component: "
-            "'existing_modules' when existing Ansible modules (single, combined, or command-wrapping a CLI) reproduce the behavior; "
-            "'not_convertible' when the behavior depends on things not visible in the source"
-        ),
-    )
-    flag_reason: str | None = Field(
-        default=None,
-        description=(
-            "Required when conversion_outcome is 'not_convertible': what the conversion depends on that is not "
-            "visible in the source, for the automation developer"
-        ),
-    )
     note: str | None = Field(
         default=None,
         description="Additional migration context or caveats for this component",
     )
-
-    def format_conversion_decision(self) -> str:
-        """Render the conversion decision for inclusion in the migration plan."""
-        if self.conversion_outcome == "not_convertible":
-            lines = [
-                "  Conversion: NOT SAFELY CONVERTIBLE — flagged for developer review"
-            ]
-            if self.flag_reason:
-                lines.append(f"  Reason: {self.flag_reason}")
-            return "\n".join(lines)
-        return "  Conversion: existing Ansible modules"
 
 
 # ============================================================================

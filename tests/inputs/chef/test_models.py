@@ -99,3 +99,20 @@ class TestStructuredAnalysisCustomCode:
         )
         assert analysis.get_total_files_analyzed() == 1
         assert "cookbooks/app/resources/ada.rb" in analysis.analyzed_file_paths
+
+
+class TestUnanalyzedFallback:
+    def test_custom_resource_path(self):
+        analysis = CustomCodeAnalysis.unanalyzed("cookbooks/app/resources/ada.rb")
+        assert analysis.component_type == "custom_resource"
+        assert analysis.name == "ada"
+        assert analysis.conversion_outcome == "not_convertible"
+        assert analysis.flag_reason
+        assert "NOT SAFELY CONVERTIBLE" in analysis.format_conversion_decision()
+
+    def test_library_path(self):
+        analysis = CustomCodeAnalysis.unanalyzed("cookbooks/app/libraries/helper.rb")
+        assert analysis.component_type == "library"
+        assert analysis.name == "helper"
+        assert analysis.conversion_outcome == "not_convertible"
+        assert analysis.flag_reason
