@@ -217,7 +217,7 @@ Expected JSON:
 
 Example 6 - Custom library function call:
 ```ruby
-parsed_token = fetch_and_parse_token('https://api.example.com/token_endpoint')
+parsed_token = fetch_and_parse_token('https://dummyjson.com/docs/auth')
 file '/etc/app/token' do
   content token
 end
@@ -235,7 +235,7 @@ Expected JSON:
       "attributes": {}
     }
   ],
-  "function_references": ["parsed_token = fetch_and_parse_token('https://api.example.com/token_endpoint')"]
+  "function_references": ["parsed_token = fetch_and_parse_token('https://dummyjson.com/docs/auth')"]
 }
 ```
 

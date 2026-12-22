@@ -422,7 +422,9 @@ class TestCredentialModels:
 
 class TestCustomTypeAnalysisConversionDecision:
     def test_existing_modules_default(self):
-        analysis = CustomTypeAnalysis(component_type="type", name="mydeploy1")
+        analysis = CustomTypeAnalysis(
+            component_type="type", name="fetch_deployment_artifact"
+        )
         assert analysis.conversion_outcome == "existing_modules"
         assert analysis.format_conversion_decision() == (
             "  Conversion: existing Ansible modules"

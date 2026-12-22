@@ -275,11 +275,11 @@ class ManifestExecutionAnalysis(BaseModel):
     )
     type_references: list[str] = Field(
         default_factory=list,
-        description="Custom type resource declarations in the manifest (e.g., \"mydeploy1 { 'myapp': ensure => present, url => 'http://example.com', file => '/opt/myapp/result.json' }\")",
+        description="Custom type resource declarations in the manifest (e.g., \"fetch_deployment_artifact { 'backend-config': ensure => present, url => 'https://dummyjson.com/products/1', file => '/var/lib/haproxy/deployment_artifact.json' }\")",
     )
     function_references: list[str] = Field(
         default_factory=list,
-        description="Custom function calls in the manifest (e.g., \"$health_check = profile_haproxy::myfunction1('http://example.com')\")",
+        description="Custom function calls in the manifest (e.g., \"$health_check = profile_haproxy::http_health_check('http://localhost/')\")",
     )
 
 

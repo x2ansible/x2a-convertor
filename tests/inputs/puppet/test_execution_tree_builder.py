@@ -762,34 +762,40 @@ class TestCaseBranchesInTree:
 class TestCustomReferenceNodes:
     def test_custom_type_node_label(self):
         node = CustomTypeReferenceNode(
-            name="mydeploy1 { 'myapp': ensure => present, url => 'http://x' }"
+            name="fetch_deployment_artifact { 'backend-config': ensure => present, url => 'http://x' }"
         )
         assert node.node_type == "custom_type"
         assert node.format_label() == (
-            "[custom_type] mydeploy1 { 'myapp': ensure => present, url => 'http://x' }"
+            "[custom_type] fetch_deployment_artifact { 'backend-config': ensure => present, url => 'http://x' }"
         )
 
     def test_custom_function_node_label(self):
         node = CustomFunctionReferenceNode(
-            name="$h = profile_haproxy::myfunction1('http://x')"
+            name="$h = profile_haproxy::http_health_check('http://x')"
         )
         assert node.node_type == "custom_function"
         assert node.format_label() == (
-            "[custom_function] $h = profile_haproxy::myfunction1('http://x')"
+            "[custom_function] $h = profile_haproxy::http_health_check('http://x')"
         )
 
     def test_references_become_class_children(self):
         manifest = _make_manifest(
             "profile_haproxy",
             "site-modules/profile_haproxy/manifests/init.pp",
-            type_references=["mydeploy1 { 'myapp': ensure => present }"],
-            function_references=["$h = profile_haproxy::myfunction1('http://x')"],
+            type_references=[
+                "fetch_deployment_artifact { 'backend-config': ensure => present }"
+            ],
+            function_references=["$h = profile_haproxy::http_health_check('http://x')"],
         )
         analysis = PuppetStructuredAnalysis(manifests=[manifest])
         builder = PuppetExecutionTreeBuilder(analysis)
         root = builder.build_tree()
         labels = [child.format_label() for child in root.children]
-        assert "[custom_type] mydeploy1 { 'myapp': ensure => present }" in labels
         assert (
-            "[custom_function] $h = profile_haproxy::myfunction1('http://x')" in labels
+            "[custom_type] fetch_deployment_artifact { 'backend-config': ensure => present }"
+            in labels
+        )
+        assert (
+            "[custom_function] $h = profile_haproxy::http_health_check('http://x')"
+            in labels
         )

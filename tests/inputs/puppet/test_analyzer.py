@@ -11,10 +11,10 @@ class TestAnalyzeCustomTypesDiscovery:
         """Regression: functions live in lib/puppet/functions/<module>/<fn>.rb."""
         function_dir = tmp_path / "lib" / "puppet" / "functions" / "profile_haproxy"
         function_dir.mkdir(parents=True)
-        (function_dir / "myfunction1.rb").write_text("# function")
+        (function_dir / "http_health_check.rb").write_text("# function")
         type_dir = tmp_path / "lib" / "puppet" / "type"
         type_dir.mkdir(parents=True)
-        (type_dir / "mydeploy1.rb").write_text("# type")
+        (type_dir / "fetch_deployment_artifact.rb").write_text("# type")
 
         subagent = object.__new__(PuppetSubagent)
         subagent._custom_type_service = _fake_custom_type_service  # pyrefly: ignore
@@ -23,8 +23,8 @@ class TestAnalyzeCustomTypesDiscovery:
         )
 
         found = [result.file_path for result in results]
-        assert any("myfunction1.rb" in path for path in found)
-        assert any("mydeploy1.rb" in path for path in found)
+        assert any("http_health_check.rb" in path for path in found)
+        assert any("fetch_deployment_artifact.rb" in path for path in found)
         assert len(results) == 2
 
 
